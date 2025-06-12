@@ -25,7 +25,7 @@ def send_mails(mails):
         msg.set_content(body)
         messages.append(msg)
 
-    with smtplib.SMTP("smtp.sendgrid.net", port=587) as smtp:
+    with smtplib.SMTP(os.environ["SMTP_SERVER"], port=os.environ.get("SMTP_PORT", 2525)) as smtp:
         try:
             smtp.login(
                 os.environ["SMTP_USER"],
