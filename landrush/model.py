@@ -11,6 +11,7 @@ from flask import g, url_for
 
 import landrush.ai as ai
 import landrush.mail as mail
+import landrush.push as push
 from landrush.field import Board
 
 
@@ -203,6 +204,7 @@ class Game:
         self.distribute_money()
         self.turn += 1
         mail.turn_finished(self)
+        push.turn_finished(self)
 
     def make_auction(self):
         free_lands = list(
@@ -301,6 +303,7 @@ class Player(object):
         self.messages = []
         self.email = ""
         self.notify = "turn"
+        self.push_subscriptions = []
         self.game = game
 
     def to_json(self):

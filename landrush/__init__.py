@@ -11,6 +11,7 @@ from flask import (
     redirect,
     url_for,
     make_response,
+    send_from_directory,
 )
 import wtforms  # type: ignore
 import aiosql  # type: ignore
@@ -222,6 +223,7 @@ def show_game(game_id, player_secret=None):
         player=player,
         game=game,
         auction_order_labels=auction_order_labels,
+        vapid_public_key=os.environ.get("VAPID_PUBLIC_KEY", ""),
     )
     ctx.update(game.state)
 
@@ -287,6 +289,53 @@ def save_notification_settings(game_id, player_secret):
     )
 
     return resp
+
+
+@app.route("/service-worker.js")
+def service_worker():
+    # Served from the root so its scope covers the /game/... pages (a worker
+    # served from /static/ could only control /static/).
+    resp = make_response(
+        send_from_directory(os.path.join(APP_ROOT, "static", "js"), "service-worker.js")
+    )
+    resp.headers["Content-Type"] = "application/javascript"
+    resp.headers["Service-Worker-Allowed"] = "/"
+    return resp
+
+
+@app.route("/game/<game_id>/<player_secret>/push-subscribe", methods=["POST"])
+def push_subscribe(game_id, player_secret):
+    game, player = get_game(game_id, player_secret)
+    subscription = request.get_json()
+
+    # Replace any existing subscription with the same endpoint (same browser).
+    endpoint = subscription.get("endpoint")
+    player.push_subscriptions = [
+        s
+        for s in getattr(player, "push_subscriptions", [])
+        if s.get("endpoint") != endpoint
+    ]
+    player.push_subscriptions.append(subscription)
+
+    queries.save_game(g.db, **game.as_db_dict())
+    g.db.commit()
+    return "", 204
+
+
+@app.route("/game/<game_id>/<player_secret>/push-unsubscribe", methods=["POST"])
+def push_unsubscribe(game_id, player_secret):
+    game, player = get_game(game_id, player_secret)
+    endpoint = (request.get_json() or {}).get("endpoint")
+
+    player.push_subscriptions = [
+        s
+        for s in getattr(player, "push_subscriptions", [])
+        if s.get("endpoint") != endpoint
+    ]
+
+    queries.save_game(g.db, **game.as_db_dict())
+    g.db.commit()
+    return "", 204
 
 
 @app.route("/game/<game_id>/<player_secret>/start", methods=["POST"])

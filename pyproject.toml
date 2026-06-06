@@ -13,6 +13,7 @@ dependencies = [
     "jinja2>=3.1",
     "markupsafe>=3.0",
     "numpy>=2.0",
+    "pywebpush>=2.0",
     "werkzeug>=3.1",
     "wtforms>=3.2",
 ]
