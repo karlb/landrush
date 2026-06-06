@@ -21,7 +21,7 @@ def turn_finished(game):
         app.logger.warning("No VAPID key: not sending push notifications")
         return
 
-    contact = os.environ.get("VAPID_CONTACT", "mailto:no-reply@karl.berlin")
+    contact = os.environ.get("VAPID_CONTACT", "mailto:karl@karl.berlin")
 
     for p in game.players:
         if p.notify != "turn":
