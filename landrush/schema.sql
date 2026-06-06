@@ -62,3 +62,10 @@ WHERE public
   AND status = :status
 ORDER BY finished_at DESC, created_at DESC
 LIMIT :limit
+
+
+-- name: get_active_games
+-- record_class: game
+SELECT *
+FROM game
+WHERE status = 'in_progress'

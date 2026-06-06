@@ -16,6 +16,7 @@ import wtforms  # type: ignore
 import aiosql  # type: ignore
 import jinja2
 import markupsafe
+from apscheduler.schedulers.background import BackgroundScheduler  # type: ignore
 
 from landrush.model import Game, Player
 
@@ -350,3 +351,61 @@ def list_games():
     }
 
     return render_template("list_games.html", **ctx)
+
+
+def resolve_due_auctions():
+    """Resolve any auctions whose deadline has passed.
+
+    Runs from the background scheduler so turns advance (and notifications
+    fire) even when nobody is loading a game page. There is no request here,
+    so we use our own DB connection and a request context with BASE_URL set
+    so that game.url() can build the external links used in notifications.
+    """
+    base_url = os.environ.get("BASE_URL", "http://localhost:5001")
+    with app.test_request_context(base_url=base_url):
+        db = sqlite3.connect(DB_PATH)
+        try:
+            if not db.execute(
+                "SELECT name from sqlite_master WHERE type='table' AND name='game'"
+            ).fetchone():
+                return
+            for game in queries.get_active_games(db):
+                # One broken game (e.g. legacy data) must not stop the tick
+                # from advancing every other game.
+                try:
+                    if game.ready_for_auction:
+                        game.resolve_auction()
+                        queries.save_game(db, **game.as_db_dict())
+                        db.commit()
+                except Exception:
+                    db.rollback()
+                    app.logger.exception(
+                        "Failed to resolve auction for game %s", game.game_id
+                    )
+        finally:
+            db.close()
+
+
+def start_scheduler():
+    scheduler = BackgroundScheduler(daemon=True)
+    scheduler.add_job(resolve_due_auctions, "interval", minutes=1)
+    scheduler.start()
+
+
+# Start the scheduler exactly once. Under uWSGI several workers share this
+# module, so we start it only in worker 1 (via postfork, after the workers
+# exist). Outside uWSGI (the dev server) we start it in the reloader child
+# only, so the reloader's parent process does not start a second one.
+try:
+    from uwsgidecorators import postfork  # type: ignore
+
+    @postfork
+    def _start_scheduler_in_worker_1():
+        import uwsgi  # type: ignore
+
+        if uwsgi.worker_id() == 1:  # type: ignore[attr-defined]
+            start_scheduler()
+
+except ImportError:
+    if os.environ.get("WERKZEUG_RUN_MAIN") == "true":
+        start_scheduler()
