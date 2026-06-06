@@ -25,20 +25,23 @@ def send_mails(mails):
         msg.set_content(body)
         messages.append(msg)
 
-    with smtplib.SMTP(os.environ["SMTP_SERVER"], port=os.environ.get("SMTP_PORT", 2525)) as smtp:
-        try:
-            smtp.login(
-                os.environ["SMTP_USER"],
-                os.environ["SMTP_PASSWORD"],
-            )
-        except KeyError:
-            app.logger.warning("No SMTP credentials: not sending emails")
-            app.logger.debug("Mail would be:")
-            app.logger.debug(subject)
-            app.logger.debug(body)
-        else:
-            for msg in messages:
-                smtp.send_message(msg)
+    if not messages:
+        return
+
+    try:
+        server = os.environ["SMTP_SERVER"]
+        user = os.environ["SMTP_USER"]
+        password = os.environ["SMTP_PASSWORD"]
+    except KeyError:
+        app.logger.warning("No SMTP credentials: not sending emails")
+        for msg in messages:
+            app.logger.debug("Mail would be:\n%s", msg)
+        return
+
+    with smtplib.SMTP(server, port=os.environ.get("SMTP_PORT", 2525)) as smtp:
+        smtp.login(user, password)
+        for msg in messages:
+            smtp.send_message(msg)
 
 
 def turn_finished(game):
