@@ -215,38 +215,37 @@
                 {% endif %}
 
                 {% if player %}
-                <div class="panel panel-default">
-                    <div class="panel-heading">Notifications</div>
-                    <div class="panel-body">
-                        <p>
-                        </p>
-                        <form action="{{ player.secret }}/notifications" method="POST" class="form-horizontal">
-                            <div class="form-group">
-                                <label class="col-xs-3 control-label">E-Mail</label>
-                                <div class="col-xs-9">
-                                    <input type="email" required class="form-control input-sm" name="email" value="{{ player.email }}">
-                                </div>
+                <div class="panel panel-default" id="notify"
+                     data-email-on="{{ '1' if player.notify == 'turn' and player.email else '' }}">
+                    <div class="panel-heading">
+                        <span id="notify-title">Notifications</span>
+                        <span id="notify-summary" hidden>
+                            Notified by <span id="notify-summary-text"></span> ·
+                            <a href="#" id="notify-change">change</a>
+                        </span>
+                    </div>
+                    <div class="panel-body" id="notify-controls">
+                        <p id="notify-nudge"><strong>Get notified when it's your turn.</strong></p>
+
+                        <form action="{{ player.secret }}/notifications" method="POST" id="email-form">
+                            <div class="notify-row">
+                                <label>
+                                    <input type="checkbox" name="email_enabled" id="email-enabled"
+                                           {{ 'checked' if player.notify == 'turn' and player.email }}> E-mail
+                                </label>
+                                <input type="email" class="form-control input-sm" name="email" id="email-input"
+                                       value="{{ player.email }}" placeholder="you@example.com">
                             </div>
-                            <div class="form-group">
-                                <label class="col-xs-3 control-label">When</label>
-                                <div class="col-xs-9">
-                                    <select name="when" class="form-control">
-                                        {% for value, label in [('turn', 'after each turn'), ('off', 'never')] %}
-                                        <option {{ 'selected' if player.notify == value }} value="{{ value }}">{{ label }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                            </div>
-                            <button type="submit" class="btn">Save</button>
                         </form>
-                        <hr>
-                        <p>
-                            <button type="button" id="push-toggle" class="btn" style="display:none"
-                                    data-subscribe-url="/game/{{ game.game_id }}/{{ player.secret }}/push-subscribe"
-                                    data-unsubscribe-url="/game/{{ game.game_id }}/{{ player.secret }}/push-unsubscribe">
-                                Enable browser push
-                            </button>
-                        </p>
+
+                        <div class="notify-row" id="push-row" style="display: none">
+                            <label>
+                                <input type="checkbox" id="push-toggle"
+                                       data-subscribe-url="/game/{{ game.game_id }}/{{ player.secret }}/push-subscribe"
+                                       data-unsubscribe-url="/game/{{ game.game_id }}/{{ player.secret }}/push-unsubscribe">
+                                Browser push
+                            </label>
+                        </div>
                     </div>
                 </div>
                 <script>window.VAPID_PUBLIC_KEY = "{{ vapid_public_key }}";</script>

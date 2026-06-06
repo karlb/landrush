@@ -273,14 +273,14 @@ def new_player(game_id):
 def save_notification_settings(game_id, player_secret):
     game, player = get_game(game_id, player_secret)
 
-    # change settings
-    player.email = request.form["email"]
-    player.notify = request.form["when"]
+    # change settings; notify is the email switch, driven by the checkbox
+    player.email = request.form.get("email", "")
+    player.notify = "turn" if request.form.get("email_enabled") else "off"
     queries.save_game(g.db, **game.as_db_dict())
     g.db.commit()
 
-    flash("Notification settings changed successfully", "success")
-    resp = make_response(redirect("/game/%d/%s" % (game.game_id, player.secret)))
+    # Saved asynchronously from the game page (no redirect/flash needed).
+    resp = make_response("", 204)
 
     # change defaults in cookie
     defaults = "%s|%s" % (player.email, player.notify)

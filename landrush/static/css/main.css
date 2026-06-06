@@ -75,6 +75,22 @@ form.auction input {
     color: green;
 }
 
+.notify-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-bottom: 8px;
+}
+.notify-row label {
+    margin: 0;
+    white-space: nowrap;
+    font-weight: normal;
+}
+.notify-row input[type=email] {
+    flex: 1;
+    min-width: 0;
+}
+
 .free-land-1 { background-color: #FFFFFF; }
 .free-land-2 { background-color: #EEEEEE; }
 .free-land-3 { background-color: #DDDDDD; }

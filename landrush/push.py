@@ -24,8 +24,8 @@ def turn_finished(game):
     contact = os.environ.get("VAPID_CONTACT", "mailto:karl@karl.berlin")
 
     for p in game.players:
-        if p.notify != "turn":
-            continue
+        # Push is gated only by the presence of a subscription, independently of
+        # the email switch (p.notify); a user who enabled push gets it regardless.
         subscriptions = getattr(p, "push_subscriptions", [])
         if not subscriptions:
             continue
