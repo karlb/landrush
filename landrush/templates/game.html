@@ -239,8 +239,18 @@
                             </div>
                             <button type="submit" class="btn">Save</button>
                         </form>
+                        <hr>
+                        <p>
+                            <button type="button" id="push-toggle" class="btn" style="display:none"
+                                    data-subscribe-url="/game/{{ game.game_id }}/{{ player.secret }}/push-subscribe"
+                                    data-unsubscribe-url="/game/{{ game.game_id }}/{{ player.secret }}/push-unsubscribe">
+                                Enable browser push
+                            </button>
+                        </p>
                     </div>
                 </div>
+                <script>window.VAPID_PUBLIC_KEY = "{{ vapid_public_key }}";</script>
+                <script src="/static/js/push.js"></script>
                 {% endif %}
             </div>
         </div>
