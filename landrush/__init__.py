@@ -15,6 +15,7 @@ from flask import (
 import wtforms  # type: ignore
 import aiosql  # type: ignore
 import jinja2
+import markupsafe
 
 from landrush.model import Game, Player
 
@@ -28,6 +29,7 @@ queries = aiosql.from_path(
     record_classes=dict(
         game=Game,
     ),
+    kwargs_only=False,
 )
 
 
@@ -321,7 +323,7 @@ def quick_ai_game():
 def rules():
     return render_template(
         "page.html",
-        content=jinja2.Markup(
+        content=markupsafe.Markup(
             open(os.path.dirname(__file__) + "/templates/markdown/rules.html").read()
         ),
     )

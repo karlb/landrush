@@ -6,12 +6,13 @@ authors = ["Karl Bartel <mail@karl.berlin>"]
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
-    "aiosql==3.2",
-    "apscheduler==3.6.3",
-    "flask==1.1.2",
-    "itsdangerous==2.0.1",
-    "jinja2~=3.0",
-    "numpy==1.26.4",
-    "werkzeug==1.0.1",
-    "wtforms==2.3.3",
+    "aiosql>=13",
+    "apscheduler>=3.11",
+    "flask>=3.1",
+    "itsdangerous>=2.2",
+    "jinja2>=3.1",
+    "markupsafe>=3.0",
+    "numpy>=2.0",
+    "werkzeug>=3.1",
+    "wtforms>=3.2",
 ]
