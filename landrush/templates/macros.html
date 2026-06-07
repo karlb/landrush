@@ -1,42 +1,42 @@
 {% macro render_field(field, label_visible=true, help=None) -%}
-     <div class="form-group {% if field.errors %}has-error{% endif %} {{ kwargs.pop('class_', '') }}">
-        {% if field.type != 'HiddenField' and field.widget.input_type != 'hidden' and label_visible %}
-            <label for="{{ field.id }}" class="col-sm-4  control-label">{{ field.label }}</label>
-        {% endif %}
-        <div class="col-sm-2">
-            {{ field(class_='form-control', **kwargs) }}
-            {% if field.errors %}
-                {% for e in field.errors %}
-                    <p class="help-block">{{ e }}</p>
-                {% endfor %}
+    <div class="row mb-3 {{ kwargs.pop('class_', '') }}">
+        {% if field.type == 'BooleanField' %}
+            <div class="col-sm-8 offset-sm-4">
+                <div class="form-check">
+                    {{ field(class_='form-check-input', **kwargs) }}
+                    <label class="form-check-label" for="{{ field.id }}">{{ field.label.text }}</label>
+                </div>
+                {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+            </div>
+        {% else %}
+            {% if field.type != 'HiddenField' and field.widget.input_type != 'hidden' and label_visible %}
+                <label for="{{ field.id }}" class="col-sm-4 col-form-label">{{ field.label.text }}</label>
             {% endif %}
-        </div>
-		{% if help %}
-		<div class="col-sm-6">
-			<p class="help-block">{{ help }}</p>
-		</div>
-		{% endif %}
+            <div class="col-sm-3">
+                {{ field(class_=('form-select' if field.type == 'SelectField' else 'form-control') + (' is-invalid' if field.errors else ''), **kwargs) }}
+                {% for e in field.errors %}
+                    <div class="invalid-feedback">{{ e }}</div>
+                {% endfor %}
+            </div>
+            {% if help %}
+                <div class="col-sm-5 form-text">{{ help }}</div>
+            {% endif %}
+        {% endif %}
     </div>
 {%- endmacro %}
 
-{% macro render_form(form, action_url='', action_text='Submit', class_='form-horizontal', btn_class='btn btn-primary') -%}
+{% macro render_form(form, action_url='', action_text='Submit', class_='', btn_class='btn btn-primary') -%}
     <form method="POST" action="{{ action_url }}" role="form" class="{{ class_ }}">
         {{ form.hidden_tag() if form.hidden_tag }}
         {% if caller %}
             {{ caller() }}
         {% else %}
             {% for f in form %}
-                {% if f.type == 'BooleanField' %}
-                    {{ render_field(f, help=f.description) }}
-                {% elif f.type == 'RadioField' %}
-                    {{ render_radio_field(f) }}
-                {% else %}
-                    {{ render_field(f, help=f.description) }}
-                {% endif %}
+                {{ render_field(f, help=f.description) }}
             {% endfor %}
         {% endif %}
-        <div class="form-group">
-            <div class="col-sm-offset-2 col-sm-10">
+        <div class="row mb-3">
+            <div class="col-sm-8 offset-sm-4">
                 <button type="submit" class="{{ btn_class }}">{{ action_text }}</button>
             </div>
         </div>

@@ -49,7 +49,10 @@
 			/* Main marketing message and sign up button */
 			.jumbotron {
 				text-align: center;
-				border-bottom: 1px solid #e5e5e5;
+				padding: 2rem 1rem;
+				margin-bottom: 2rem;
+				background-color: #e9ecef;
+				border-radius: .5rem;
 			}
 			.jumbotron .btn {
 				padding: 14px 24px;
@@ -94,12 +97,12 @@
 {% block body %}
 	<div class="container">
 		<div class="header">
-			<ul class="nav nav-pills pull-right">
-				<li class="{{ 'active' if request.endpoint == 'index' }}"><a href="/">Home</a></li>
-				<li class="{{ 'active' if request.endpoint == 'list_games' }}"><a href="/list_games">Public Games</a></li>
-				<li class="{{ 'active' if request.endpoint == 'new_game' }}"><a href="/new_game">New Game</a></li>
-				<li class="{{ 'active' if request.endpoint == 'rules' }}"><a href="/rules">Rules</a></li>
-				<li><a href="mailto:karl42@gmail.com">Contact</a></li>
+			<ul class="nav nav-pills justify-content-end">
+				<li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'index' }}" href="/">Home</a></li>
+				<li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'list_games' }}" href="/list_games">Public Games</a></li>
+				<li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'new_game' }}" href="/new_game">New Game</a></li>
+				<li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'rules' }}" href="/rules">Rules</a></li>
+				<li class="nav-item"><a class="nav-link" href="mailto:karl42@gmail.com">Contact</a></li>
 			</ul>
 			<h3 class="text-muted">Land Rush</h3>
 		</div>

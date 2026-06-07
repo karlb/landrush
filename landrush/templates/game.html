@@ -9,33 +9,48 @@
     <script>
         var turn = {{ game.turn }};
 
-        $(function() {
-            var auction_inputs = $('.auction input');
-            auction_inputs.focus(function (e) {
-                $('.' + this.dataset.land).addClass('highlight');
-                e.preventDefault();
-                e.target.focus({preventScroll: true});
+        document.addEventListener('DOMContentLoaded', function () {
+            var auction_inputs = document.querySelectorAll('.auction input');
+            auction_inputs.forEach(function (input) {
+                input.addEventListener('focus', function (e) {
+                    document.querySelectorAll('.' + this.dataset.land).forEach(function (el) {
+                        el.classList.add('highlight');
+                    });
+                    e.preventDefault();
+                    e.target.focus({preventScroll: true});
+                });
+                input.addEventListener('blur', function () {
+                    document.querySelectorAll('.' + this.dataset.land).forEach(function (el) {
+                        el.classList.remove('highlight');
+                    });
+                });
+                input.addEventListener('input', function () {
+                    var saved = document.getElementById('bids-saved');
+                    if (saved) saved.style.display = 'none';
+                });
             });
-            auction_inputs.blur(function () {$('.' + this.dataset.land).removeClass('highlight')});
-            auction_inputs.on('input', function () {$('#bids-saved').hide()});
 
-            $('td[data-land]').click(function() { $('input[data-land=' + this.dataset.land + ']').focus(); });
+            document.querySelectorAll('td[data-land]').forEach(function (td) {
+                td.addEventListener('click', function () {
+                    var input = document.querySelector('input[data-land="' + this.dataset.land + '"]');
+                    if (input) input.focus();
+                });
+            });
 
             {% if game.next_auction_time %}
                 function update_auction_end() {
                     var next_auction = moment.utc('{{ game.next_auction_time.isoformat() }}').fromNow();
-                    $('#time').html(next_auction);
+                    document.getElementById('time').innerHTML = next_auction;
                 }
 
                 update_auction_end();
-                setTimeout(function(){
-                    update_auction_end();
-                }, 5000);
+                setTimeout(update_auction_end, 5000);
             {% endif %}
 
             // Focus first auction if visible
             // Used instead of the autofocus attribute to avoid scrolling down on small devices
-            $('#first-auction')[0].focus({preventScroll: true});
+            var first_auction = document.getElementById('first-auction');
+            if (first_auction) first_auction.focus({preventScroll: true});
         });
     </script>
 {% endblock %}
@@ -48,11 +63,9 @@
         {% if messages %}
             <div class="flashes">
                 {% for category, message in messages %}
-                <div class="alert alert-{{ category.replace('error', 'danger').replace('message', 'info') }} alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert"><span aria-hidden="true">&times;</span>
-                    <span class="sr-only">Close</span></button>
-
+                <div class="alert alert-{{ category.replace('error', 'danger').replace('message', 'info') }} alert-dismissible fade show" role="alert">
                     {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
                 {% endfor %}
             </div>
@@ -90,14 +103,14 @@
 
             <div class="col-sm-4">
                 {% if player and game.status in ('new', 'in_progress') %}
-                <div class="panel panel-default">
-                    <div class="panel-heading">
+                <div class="card mb-3">
+                    <div class="card-header">
                         {% if player.bids %}
                             <div id="bids-saved">saved ✔</div>
                         {% endif %}
                         Auction {{ game.turn + 1 }} of {{ game.turn + game.remaining_turns }}
                     </div>
-                    <div class="panel-body">
+                    <div class="card-body">
                         <form method="POST" class="auction">
                             <input type="hidden" name="turn" value="{{ game.turn }}"/>
                             {% for land in auction %}
@@ -115,23 +128,21 @@
                 {% if not player %}
                 <div class="player_info">
                     {% if game.status == 'new' %}
-                        <div class="panel panel-default">
-                            <div class="panel-heading">Join Game</div>
-                            <div class="panel-body">
+                        <div class="card mb-3">
+                            <div class="card-header">Join Game</div>
+                            <div class="card-body">
                                 <p>
                                     The game has not started, yet. Just enter your name and join the fun!
                                 </p>
-                                <form action="new_player" method="POST" class="form-inline">
-                                    <div class="form-group">
-                                        <label>Name</label>
-                                        <input class="form-control input-sm" name="name">
-                                        <button class="btn btn-primary">Join</button>
-                                    </div>
+                                <form action="new_player" method="POST" class="d-flex gap-2 align-items-center">
+                                    <label for="join-name">Name</label>
+                                    <input class="form-control form-control-sm" id="join-name" name="name">
+                                    <button class="btn btn-primary">Join</button>
                                 </form>
                             </div>
                         </div>
                     {% else %}
-                        <div class="well">
+                        <div class="alert alert-secondary">
                             The game is already in progress, so no new players are allowed.
                         </div>
                     {% endif %}
@@ -139,9 +150,9 @@
                 {% endif %}
 
                 {% if game.turn == 0 %}
-                    <div class="panel panel-default">
-                        <div class="panel-heading">Rules</div>
-                        <div class="panel-body">
+                    <div class="card mb-3">
+                        <div class="card-header">Rules</div>
+                        <div class="card-body">
                             <p>
                             Each turn, {{ game.new_money }} will be distributed among the players. The player with the highest number of connected fields gets {{ game.payouts[0] }}, the next players get {{ game.payouts[1:] | join(', ') }}. When all regions are sold, a final payout of {{ game.final_payout }} will be distributed. <a href="/rules">More&hellip;</a>
                             </p>
@@ -153,9 +164,9 @@
                 {% endif %}
 
                 {% if players %}
-                <div class="panel panel-default">
-                    <div class="panel-heading">Overview</div>
-                    <table class="table">
+                <div class="card mb-3">
+                    <div class="card-header">Overview</div>
+                    <table class="table mb-0">
                         <tr>
                             <th></th>
                             <th>Player</th>
@@ -183,48 +194,48 @@
                         {% endfor %}
                     </table>
                     {% if game.remaining_turns == 0 %}
-                    <div class="panel-footer">
+                    <div class="card-footer">
                         {{ (players | sort(attribute='money', reverse=True) | first).name }} has won the game!
                     </div>
                     {% elif game.status == 'new' %}
-                    <div class="panel-footer">
+                    <div class="card-footer">
                         Waiting for {{ game.number_of_players - (game.players | length) }} more players to join.
                         <a href="mailto:?subject=Join my Land Rush game!&body=I'm playing a game of Land Rush and you can join me at%0D{{ game.url() }}%0D%0DLand Rush is a simple auction based game. If you'd like to find out more about it, go to%0D{{ index_url }}">Invite players</a>.
                     </div>
                     {% elif game.next_auction_time %}
-                    <div class="panel-footer">
+                    <div class="card-footer">
                         Auction ends <span id="time"></span>.<br>
-                        Total remaining payout: {{ game.remaining_payout | money }} 
+                        Total remaining payout: {{ game.remaining_payout | money }}
                     </div>
                     {% endif %}
                 </div>
                 {% endif %}
 
                 {% if game.status == 'new' and player.player_number == 1 %}
-                <div class="panel panel-default">
-                    <div class="panel-heading">Start Game</div>
-                    <div class="panel-body">
+                <div class="card mb-3">
+                    <div class="card-header">Start Game</div>
+                    <div class="card-body">
                         <p>
                             Since you are the first player who joined this game, you can force the game to start immediately. The remaining {{ game.number_of_players - (players | length) }} player slots will be filled with AI players.
                         </p>
                         <form action="{{ player.secret }}/start" method="POST">
-                            <button type="submit" class="btn">Start Game Now</button>
+                            <button type="submit" class="btn btn-secondary">Start Game Now</button>
                         </form>
                     </div>
                 </div>
                 {% endif %}
 
                 {% if player %}
-                <div class="panel panel-default" id="notify"
+                <div class="card mb-3" id="notify"
                      data-email-on="{{ '1' if player.notify == 'turn' and player.email else '' }}">
-                    <div class="panel-heading">
+                    <div class="card-header">
                         <span id="notify-title">Notifications</span>
                         <span id="notify-summary" hidden>
                             Notified by <span id="notify-summary-text"></span> ·
                             <a href="#" id="notify-change">change</a>
                         </span>
                     </div>
-                    <div class="panel-body" id="notify-controls">
+                    <div class="card-body" id="notify-controls">
                         <p id="notify-nudge"><strong>Get notified when it's your turn.</strong></p>
 
                         <form action="{{ player.secret }}/notifications" method="POST" id="email-form">
@@ -233,7 +244,7 @@
                                     <input type="checkbox" name="email_enabled" id="email-enabled"
                                            {{ 'checked' if player.notify == 'turn' and player.email }}> E-mail
                                 </label>
-                                <input type="email" class="form-control input-sm" name="email" id="email-input"
+                                <input type="email" class="form-control form-control-sm" name="email" id="email-input"
                                        value="{{ player.email }}" placeholder="you@example.com">
                             </div>
                         </form>
