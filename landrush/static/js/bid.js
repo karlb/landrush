@@ -1,8 +1,8 @@
-/* Land Rush — gameplay (B2) interactions.
+/* Land Rush — gameplay interactions.
  *
- * Draws the per-land round-encoding overlay on the board (blue frames + numbered
- * chips for the current auction, dashed outlines for the next one, sold prices on
- * owned land) and wires the bid editor: field tabs, number field, slider, the
+ * Draws the per-land overlay on the board (frames + numbered chips for the
+ * current auction, dashed outlines for the next one, sold prices on owned land)
+ * and wires the bid editor: field tabs, number field, slider, the
  * committed-vs-money line, and the Next field / Place Bids button.
  *
  * The board is a plain CSS grid of .gp-cell divs carrying their grid position and

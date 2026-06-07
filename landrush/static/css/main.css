@@ -1,6 +1,5 @@
 /* ============================================================
-   Land Rush — gameplay redesign (B2)
-   Design tokens ported from the Claude Design handoff bundle.
+   Land Rush — gameplay styles and design tokens.
    Webfonts are intentionally not loaded; the stacks fall back
    to the system sans/mono so the page stays self-contained.
    ============================================================ */
@@ -195,7 +194,7 @@ body {
 .gp-tab-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 15px; color: var(--ink); font-weight: 700; }
 .gp-tab.on .gp-tab-val { color: var(--brand-ink); }
 
-/* ---- bid editor (B2) ---- */
+/* ---- bid editor ---- */
 .gp-editor {
     background: var(--surface); border: 1.5px solid var(--line); border-top: 0;
     border-radius: 0 0 var(--radius-md) var(--radius-md); padding: 16px; margin-bottom: 14px;
