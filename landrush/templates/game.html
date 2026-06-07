@@ -54,6 +54,14 @@
                     <b>{{ game.remaining_payout | money }}</b> payout still to come
                 </div>
                 {% endif %}
+                {% if player %}
+                {% set color_names = ['red', 'blue', 'orange', 'green', 'pink', 'gold', 'purple', 'yellow', 'slate', 'mauve'] %}
+                <div class="gp-you">
+                    You are
+                    <span class="gp-swatch" style="background: var(--player-{{ player.player_number }})"></span>
+                    {{ color_names[player.player_number - 1] }}
+                </div>
+                {% endif %}
             </div>
 
             <!-- board -->
