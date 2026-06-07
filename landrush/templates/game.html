@@ -4,53 +4,21 @@
     {{ super() }}: {{ game.name }}
 {%- endblock %}
 
+{% set can_bid = player and game.status in ('new', 'in_progress') and auction %}
+
 {% block head %}
     <script src="/static/js/moment.min.js"></script>
     <script>
-        var turn = {{ game.turn }};
-
         document.addEventListener('DOMContentLoaded', function () {
-            var auction_inputs = document.querySelectorAll('.auction input');
-            auction_inputs.forEach(function (input) {
-                input.addEventListener('focus', function (e) {
-                    document.querySelectorAll('.' + this.dataset.land).forEach(function (el) {
-                        el.classList.add('highlight');
-                    });
-                    e.preventDefault();
-                    e.target.focus({preventScroll: true});
-                });
-                input.addEventListener('blur', function () {
-                    document.querySelectorAll('.' + this.dataset.land).forEach(function (el) {
-                        el.classList.remove('highlight');
-                    });
-                });
-                input.addEventListener('input', function () {
-                    var saved = document.getElementById('bids-saved');
-                    if (saved) saved.style.display = 'none';
-                });
-            });
-
-            document.querySelectorAll('td[data-land]').forEach(function (td) {
-                td.addEventListener('click', function () {
-                    var input = document.querySelector('input[data-land="' + this.dataset.land + '"]');
-                    if (input) input.focus();
-                });
-            });
-
             {% if game.next_auction_time %}
                 function update_auction_end() {
-                    var next_auction = moment.utc('{{ game.next_auction_time.isoformat() }}').fromNow();
-                    document.getElementById('time').innerHTML = next_auction;
+                    var el = document.getElementById('time');
+                    if (!el) return;
+                    el.innerHTML = moment.utc('{{ game.next_auction_time.isoformat() }}').fromNow();
                 }
-
                 update_auction_end();
-                setTimeout(update_auction_end, 5000);
+                setInterval(update_auction_end, 5000);
             {% endif %}
-
-            // Focus first auction if visible
-            // Used instead of the autofocus attribute to avoid scrolling down on small devices
-            var first_auction = document.getElementById('first-auction');
-            if (first_auction) first_auction.focus({preventScroll: true});
         });
     </script>
 {% endblock %}
@@ -71,69 +39,103 @@
             </div>
         {% endif %}
 
-        <div class="row">
-            <div class="col-sm-8">
-                <table class="board ">
-                    {% for row in board.rows %}
-                    <tr>
-                        {% for field in row %}
-                        <!--td style="background-color: {{ field.land.color }}"-->
-                            {% if field.land in auction %}
-                                <td class="{{ field.classes() }} in_this_auction" data-land="{{field.land.id}}">
-                                {{ auction.index(field.land) + 1 }}
-                                </td>
-                            {% elif field.land in upcoming_auction %}
-                                <td class="{{ field.classes() }} in_next_auction">
-                                {{ upcoming_auction.index(field.land) + (auction | length) +1 }}
-                                </td>
-                            {% elif field.land in last_auction %}
-                                <td class="{{ field.classes() }} in_last_auction">
-                                    <div class="sold">sold for</div>
-                                    {{ field.land.price | money }}
-                                </td>
-                            {% else %}
-                                <td class="{{ field.classes() }}">
-                                </td>
-                            {% endif %}
-                        {% endfor %}
-                    </tr>
-                    {% endfor %}
-                </table>
+        <div class="gp-layout">
+
+            <!-- header -->
+            <div class="gp-head">
+                <div class="gp-eyebrow">Auction {{ game.turn + 1 }} of {{ game.turn + game.remaining_turns }}</div>
+                <h1 class="gp-h1">
+                    {% if can_bid %}Place your bids{% elif game.status == 'finished' %}Game over{% else %}{{ game.name }}{% endif %}
+                    {% if player and player.bids %}<span id="gp-saved" class="gp-saved">saved &#x2714;</span>{% endif %}
+                </h1>
+                {% if game.next_auction_time and game.remaining_turns > 0 %}
+                <div class="gp-sub">
+                    This auction ends <b id="time"></b> &middot;
+                    <b>{{ game.remaining_payout | money }}</b> payout still to come
+                </div>
+                {% endif %}
             </div>
 
-            <div class="col-sm-4">
-                {% if player and game.status in ('new', 'in_progress') %}
-                <div class="card mb-3">
-                    <div class="card-header">
-                        {% if player.bids %}
-                            <div id="bids-saved">saved ✔</div>
-                        {% endif %}
-                        Auction {{ game.turn + 1 }} of {{ game.turn + game.remaining_turns }}
+            <!-- board -->
+            <div class="gp-board-col">
+                <div class="gp-board" id="gp-board"
+                     data-money="{{ player.money if player and player.money > 0 else 0 }}">
+                    <div class="gp-grid" style="grid-template-columns: repeat({{ board.size[0] }}, 1fr)">
+                        {% for row in board.rows %}{% for field in row %}
+                            <div class="gp-cell {{ field.classes() }}{% if field.land in auction %} gp-cur{% elif field.land in upcoming_auction %} gp-next{% endif %}"
+                                 data-land="{{ field.land.id }}"
+                                 data-x="{{ field.index[0] }}" data-y="{{ field.index[1] }}"
+                                 {%- if field.land in auction %} data-auction="cur" data-num="{{ auction.index(field.land) + 1 }}"
+                                 {%- elif field.land in upcoming_auction %} data-auction="next" data-num="{{ upcoming_auction.index(field.land) + (auction | length) + 1 }}"
+                                 {%- elif field.land.owner %} data-price="{{ field.land.price | round | int }}"{% endif %}></div>
+                        {% endfor %}{% endfor %}
                     </div>
-                    <div class="card-body">
-                        <form method="POST" class="auction">
-                            <input type="hidden" name="turn" value="{{ game.turn }}"/>
-                            {% for land in auction %}
-                                <input type="number" data-land="{{ land.id }}"
-                                    {% if loop.index0 == 0 %}id="first-auction"{% endif %}
-                                    required min="0" max="{{player.money if player.money > 0 else 0}}"
-                                    name="bid" value="{{ player.bids[loop.index0] | money }}">
-                            {% endfor %}
-                            <button type="submit" class="btn btn-primary">{{ 'Update' if player.bids else 'Place' }} Bids</button>
-                        </form>
+                    <svg class="gp-svg" id="gp-svg" preserveAspectRatio="none"></svg>
+                </div>
+
+                {% if auction or upcoming_auction %}
+                <div class="gp-legend">
+                    <span class="k">
+                        <span class="gp-key gp-key--edit"></span>
+                        <span class="gp-key gp-key--cur" style="margin-left:-5px"></span>
+                        Bidding now
+                    </span>
+                    <span class="k"><span class="gp-key gp-key--next"></span>Up next</span>
+                    <span class="k"><span class="gp-key gp-key--own"></span>Owned</span>
+                    <span class="k"><span class="gp-key gp-key--free"></span>Free</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- panel: bidding + standings + info -->
+            <div class="gp-panel-col">
+
+                {% if can_bid %}
+                <form id="bid-form" method="POST" data-placed="{{ '1' if player.bids else '' }}">
+                    <input type="hidden" name="turn" value="{{ game.turn }}">
+                    {% for land in auction %}
+                        <input type="hidden" name="bid" data-idx="{{ loop.index0 }}"
+                               value="{{ (player.bids[loop.index0] | round | int) if player.bids else 0 }}">
+                    {% endfor %}
+                </form>
+
+                <div class="gp-tabs">
+                    {% for land in auction %}
+                    <button type="button" class="gp-tab" data-idx="{{ loop.index0 }}">
+                        <span class="gp-tab-chip">{{ loop.index }}</span>
+                        <b class="gp-tab-val">&mdash;</b>
+                    </button>
+                    {% endfor %}
+                </div>
+
+                <div class="gp-editor">
+                    <div class="gp-ed-head">
+                        <span class="gp-shape" id="gp-shape"></span>
+                        <div class="gp-ed-title">
+                            <div class="gp-ed-field" id="gp-ed-field">Field 1</div>
+                            <div class="gp-ed-sub">Your bid</div>
+                        </div>
+                        <input class="gp-num" id="gp-num" inputmode="numeric" value="0">
+                    </div>
+                    <input class="gp-range" id="gp-range" type="range"
+                           min="0" max="{{ player.money if player.money > 0 else 0 }}" step="5" value="0">
+                    <div class="gp-committed" id="gp-committed-wrap">
+                        <span>Committed <b class="c" id="gp-committed">0</b> of
+                            <b>{{ player.money if player.money > 0 else 0 }}</b></span>
+                        <span class="gp-over" id="gp-over" hidden></span>
+                    </div>
+                    <div class="gp-action">
+                        <button type="button" id="gp-action" class="gp-btn gp-btn--primary">Place Bids</button>
                     </div>
                 </div>
                 {% endif %}
 
                 {% if not player %}
-                <div class="player_info">
                     {% if game.status == 'new' %}
-                        <div class="card mb-3">
-                            <div class="card-header">Join Game</div>
-                            <div class="card-body">
-                                <p>
-                                    The game has not started, yet. Just enter your name and join the fun!
-                                </p>
+                        <div class="gp-card">
+                            <div class="gp-card__head">Join Game</div>
+                            <div class="gp-card__body">
+                                <p>The game has not started, yet. Just enter your name and join the fun!</p>
                                 <form action="new_player" method="POST" class="d-flex gap-2 align-items-center">
                                     <label for="join-name">Name</label>
                                     <input class="form-control form-control-sm" id="join-name" name="name">
@@ -146,13 +148,74 @@
                             The game is already in progress, so no new players are allowed.
                         </div>
                     {% endif %}
+                {% endif %}
+
+                {% if players %}
+                <div class="gp-card">
+                    <div class="gp-card__head">Standings</div>
+                    {% set maxpwr = [(players | map(attribute='connected_lands') | max), 1] | max %}
+                    {% set ns = namespace(tie=false) %}
+                    {% for p in players %}
+                        {% if (players | selectattr('connected_lands', 'equalto', p.connected_lands) | list | length) > 1 %}
+                            {% set ns.tie = true %}
+                        {% endif %}
+                    {% endfor %}
+                    <div class="gp-card__body">
+                        <table class="gp-ov">
+                            <thead>
+                                <tr>
+                                    <th></th><th>Player</th>
+                                    <th class="num">Power</th><th class="num">Money</th><th class="num">Payout</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for p in players %}
+                                {% set tie = (players | selectattr('connected_lands', 'equalto', p.connected_lands) | list | length) > 1 %}
+                                <tr class="{{ 'you' if p == player }}">
+                                    <td class="rank">{{ loop.index }}</td>
+                                    <td>
+                                        <span class="gp-player {{ 'you' if p == player }}">
+                                            <span class="gp-swatch" style="background: var(--player-{{ p.player_number }})"></span>
+                                            {% if p.quit %}<s>{{ p.name }}</s>{% elif p == player %}You{% else %}{{ p.name }}{% endif %}
+                                        </span>
+                                        {%- if game.status != 'finished' -%}
+                                            {%- if p.quit %}<span class="gp-mark">&mdash;</span>
+                                            {%- elif p.ai %}<span class="gp-mark">AI</span>
+                                            {%- elif p.bids %}<span class="gp-mark">&#x2714;</span>{% endif -%}
+                                        {%- endif -%}
+                                    </td>
+                                    <td class="num">
+                                        <div class="gp-pwr"><i style="width: {{ 6 + (p.connected_lands / maxpwr * 26) | round | int }}px"></i>{{ p.connected_lands }}</div>
+                                        <div class="gp-fields {{ 'tie' if tie }}">{{ p.lands | length }} fields</div>
+                                    </td>
+                                    <td class="num">{{ p.money | money }}</td>
+                                    <td class="num">{{ p.payout | money }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if game.remaining_turns == 0 %}
+                    <div class="gp-card__foot">
+                        {{ (players | sort(attribute='money', reverse=True) | first).name }} has won the game!
+                    </div>
+                    {% elif game.status == 'new' %}
+                    <div class="gp-card__foot">
+                        Waiting for {{ game.number_of_players - (game.players | length) }} more players to join.
+                        <a href="mailto:?subject=Join my Land Rush game!&body=I'm playing a game of Land Rush and you can join me at%0D{{ game.url() }}%0D%0DLand Rush is a simple auction based game. If you'd like to find out more about it, go to%0D{{ index_url }}">Invite players</a>.
+                    </div>
+                    {% elif ns.tie %}
+                    <div class="gp-card__foot">
+                        Equal power is broken by total fields owned (shown in blue).
+                    </div>
+                    {% endif %}
                 </div>
                 {% endif %}
 
                 {% if game.turn == 0 %}
-                    <div class="card mb-3">
-                        <div class="card-header">Rules</div>
-                        <div class="card-body">
+                    <div class="gp-card">
+                        <div class="gp-card__head">Rules</div>
+                        <div class="gp-card__body">
                             <p>
                             Each turn, {{ game.new_money }} will be distributed among the players. The player with the highest number of connected fields gets {{ game.payouts[0] }}, the next players get {{ game.payouts[1:] | join(', ') }}. When all regions are sold, a final payout of {{ game.final_payout }} will be distributed. <a href="/rules">More&hellip;</a>
                             </p>
@@ -163,58 +226,10 @@
                     </div>
                 {% endif %}
 
-                {% if players %}
-                <div class="card mb-3">
-                    <div class="card-header">Overview</div>
-                    <table class="table mb-0">
-                        <tr>
-                            <th></th>
-                            <th>Player</th>
-                            <th>Power</th>
-                            <th>Money</th>
-                            <th>Last Payout</th>
-                        </tr>
-                        {% for p in players %}
-                        <tr data-player_id="{{ p.id }}" {% if p == player %}class="active_player"{% endif %}>
-                            <td class="finished">
-                                {%- if game.status == 'finished' %}{{ loop.index }}.
-                                {%- elif p.quit %}&mdash;
-                                {%- elif p.ai %}AI
-                                {%- elif p.bids %}✓
-                                {%- endif -%}
-                            </td>
-                            <td class="background-p{{ p.player_number }}">
-                                {%- if p.quit %}<s>{{ p.name }}</s>
-                                {%- else %}{{ p.name }}{% endif -%}
-                            </td>
-                            <td>{{ p.connected_lands }}, {{ p.lands | length }}</td>
-                            <td>{{ p.money | money }}</td>
-                            <td>{{ p.payout | money }}</td>
-                        </tr>
-                        {% endfor %}
-                    </table>
-                    {% if game.remaining_turns == 0 %}
-                    <div class="card-footer">
-                        {{ (players | sort(attribute='money', reverse=True) | first).name }} has won the game!
-                    </div>
-                    {% elif game.status == 'new' %}
-                    <div class="card-footer">
-                        Waiting for {{ game.number_of_players - (game.players | length) }} more players to join.
-                        <a href="mailto:?subject=Join my Land Rush game!&body=I'm playing a game of Land Rush and you can join me at%0D{{ game.url() }}%0D%0DLand Rush is a simple auction based game. If you'd like to find out more about it, go to%0D{{ index_url }}">Invite players</a>.
-                    </div>
-                    {% elif game.next_auction_time %}
-                    <div class="card-footer">
-                        Auction ends <span id="time"></span>.<br>
-                        Total remaining payout: {{ game.remaining_payout | money }}
-                    </div>
-                    {% endif %}
-                </div>
-                {% endif %}
-
                 {% if game.status == 'new' and player.player_number == 1 %}
-                <div class="card mb-3">
-                    <div class="card-header">Start Game</div>
-                    <div class="card-body">
+                <div class="gp-card">
+                    <div class="gp-card__head">Start Game</div>
+                    <div class="gp-card__body">
                         <p>
                             Since you are the first player who joined this game, you can force the game to start immediately. The remaining {{ game.number_of_players - (players | length) }} player slots will be filled with AI players.
                         </p>
@@ -226,16 +241,16 @@
                 {% endif %}
 
                 {% if player %}
-                <div class="card mb-3" id="notify"
+                <div class="gp-card" id="notify"
                      data-email-on="{{ '1' if player.notify == 'turn' and player.email else '' }}">
-                    <div class="card-header">
+                    <div class="gp-card__head">
                         <span id="notify-title">Notifications</span>
                         <span id="notify-summary" hidden>
-                            Notified by <span id="notify-summary-text"></span> ·
+                            Notified by <span id="notify-summary-text"></span> &middot;
                             <a href="#" id="notify-change">change</a>
                         </span>
                     </div>
-                    <div class="card-body" id="notify-controls">
+                    <div class="gp-card__body" id="notify-controls">
                         <p id="notify-nudge"><strong>Get notified when it's your turn.</strong></p>
 
                         <form action="{{ player.secret }}/notifications" method="POST" id="email-form">
@@ -265,4 +280,6 @@
             </div>
         </div>
     </div>
+
+    <script src="/static/js/bid.js" defer></script>
 {% endblock %}
