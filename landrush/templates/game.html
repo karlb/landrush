@@ -154,12 +154,6 @@
                 <div class="gp-card">
                     <div class="gp-card__head">Standings</div>
                     {% set maxpwr = [(players | map(attribute='connected_lands') | max), 1] | max %}
-                    {% set ns = namespace(tie=false) %}
-                    {% for p in players %}
-                        {% if (players | selectattr('connected_lands', 'equalto', p.connected_lands) | list | length) > 1 %}
-                            {% set ns.tie = true %}
-                        {% endif %}
-                    {% endfor %}
                     <div class="gp-card__body">
                         <table class="gp-ov">
                             <thead>
@@ -203,10 +197,6 @@
                     <div class="gp-card__foot">
                         Waiting for {{ game.number_of_players - (game.players | length) }} more players to join.
                         <a href="mailto:?subject=Join my Land Rush game!&body=I'm playing a game of Land Rush and you can join me at%0D{{ game.url() }}%0D%0DLand Rush is a simple auction based game. If you'd like to find out more about it, go to%0D{{ index_url }}">Invite players</a>.
-                    </div>
-                    {% elif ns.tie %}
-                    <div class="gp-card__foot">
-                        Equal power is broken by total fields owned (shown in blue).
                     </div>
                     {% endif %}
                 </div>
