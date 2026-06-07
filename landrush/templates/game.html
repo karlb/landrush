@@ -62,7 +62,7 @@
                      data-money="{{ player.money if player and player.money > 0 else 0 }}">
                     <div class="gp-grid" style="grid-template-columns: repeat({{ board.size[0] }}, 1fr)">
                         {% for row in board.rows %}{% for field in row %}
-                            <div class="gp-cell {{ field.classes() }}{% if field.land in auction %} gp-cur{% elif field.land in upcoming_auction %} gp-next{% endif %}"
+                            <div class="gp-cell {{ field.classes() }}{% if field.land in auction %} gp-cur{% elif field.land in upcoming_auction %} gp-next{% elif player and field.land.owner and field.land.owner != player %} gp-faded{% endif %}"
                                  data-land="{{ field.land.id }}"
                                  data-x="{{ field.index[0] }}" data-y="{{ field.index[1] }}"
                                  {%- if field.land in auction %} data-auction="cur" data-num="{{ auction.index(field.land) + 1 }}"
