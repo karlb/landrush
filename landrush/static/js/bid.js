@@ -1,8 +1,8 @@
 /* Land Rush — gameplay interactions.
  *
- * Draws the per-land overlay on the board (frames + numbered chips for the
- * current auction, dashed outlines for the next one, sold prices on owned land)
- * and wires the bid editor: field tabs, number field, slider, the
+ * Draws the per-land overlay on the board (numbered chips for the current and
+ * upcoming auctions, sold prices on owned land) and wires the bid editor: field
+ * tabs, number field, slider, the
  * committed-vs-money line, and the Next field / Place Bids button.
  *
  * The board is a plain CSS grid of .gp-cell divs carrying their grid position and
@@ -10,7 +10,6 @@
  */
 (function () {
     'use strict';
-    var SVGNS = 'http://www.w3.org/2000/svg';
 
     var board = document.getElementById('gp-board');
     if (!board) return;
@@ -57,29 +56,6 @@
         return r;
     }
 
-    // outline of a land as grid-coordinate line segments
-    function edges(land) {
-        var s = land.set, out = [];
-        land.cells.forEach(function (p) {
-            var x = p[0], y = p[1];
-            if (!s[x + ',' + (y - 1)]) out.push([x, y, x + 1, y]);
-            if (!s[(x + 1) + ',' + y]) out.push([x + 1, y, x + 1, y + 1]);
-            if (!s[x + ',' + (y + 1)]) out.push([x, y + 1, x + 1, y + 1]);
-            if (!s[(x - 1) + ',' + y]) out.push([x, y, x, y + 1]);
-        });
-        return out;
-    }
-
-    var svg = document.getElementById('gp-svg');
-    svg.setAttribute('viewBox', '0 0 ' + cols + ' ' + rows);
-
-    function line(e, cls) {
-        var ln = document.createElementNS(SVGNS, 'line');
-        ln.setAttribute('x1', e[0]); ln.setAttribute('y1', e[1]);
-        ln.setAttribute('x2', e[2]); ln.setAttribute('y2', e[3]);
-        ln.setAttribute('class', cls);
-        return ln;
-    }
     function pct(v, n) { return (v / n * 100) + '%'; }
 
     // --- bid state ---
@@ -94,27 +70,15 @@
     function renderOverlay() {
         Array.prototype.slice.call(board.querySelectorAll('.gp-chip, .gp-price'))
             .forEach(function (e) { e.remove(); });
-        while (svg.firstChild) svg.removeChild(svg.firstChild);
 
         var actId = activeId();
 
-        // next auction: dashed outline
-        nextLands.forEach(function (l) {
-            edges(l).forEach(function (e) { svg.appendChild(line(e, 'gp-edge-next')); });
-        });
-        // current auction, non-active: lighter frame
-        curLands.forEach(function (l) {
-            if (l.id === actId) return;
-            edges(l).forEach(function (e) { svg.appendChild(line(e, 'gp-edge-curblue')); });
-        });
-        // mark the active field's cells so its background can pulse (stays
-        // inside the field, no overlap), and draw its solid border on top
+        // current and upcoming fields use the normal grid borders; only mark the
+        // active field's cells so its background can pulse (stays inside the
+        // field, no overlap)
         cells.forEach(function (c) {
             if (c.dataset.auction === 'cur') c.classList.toggle('gp-editing', c.dataset.land === actId);
         });
-        if (actId) {
-            edges(lands[actId]).forEach(function (e) { svg.appendChild(line(e, 'gp-edge-cur')); });
-        }
 
         // sold prices on owned land
         ownedLands.forEach(function (l) {

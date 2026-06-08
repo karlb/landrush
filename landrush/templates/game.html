@@ -78,7 +78,6 @@
                                  {%- elif field.land in last_auction %} data-price="{{ field.land.price | round | int }}"{% endif %}></div>
                         {% endfor %}{% endfor %}
                     </div>
-                    <svg class="gp-svg" id="gp-svg" preserveAspectRatio="none"></svg>
                 </div>
 
                 {% if auction or upcoming_auction %}
