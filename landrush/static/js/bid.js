@@ -102,15 +102,29 @@
         nextLands.forEach(function (l) {
             edges(l).forEach(function (e) { svg.appendChild(line(e, 'gp-edge-next')); });
         });
-        // current auction, non-active: lighter blue frame
+        // current auction, non-active: lighter frame
         curLands.forEach(function (l) {
             if (l.id === actId) return;
             edges(l).forEach(function (e) { svg.appendChild(line(e, 'gp-edge-curblue')); });
         });
-        // active field: glow + bold blue frame
+        // active field: a glow that breathes, clipped to the field interior so
+        // the pulse stays inside its border, plus the solid border on top
         if (actId) {
             var al = lands[actId];
-            edges(al).forEach(function (e) { svg.appendChild(line(e, 'gp-edge-glow')); });
+            var clip = document.createElementNS(SVGNS, 'clipPath');
+            clip.setAttribute('id', 'gp-active-clip');
+            al.cells.forEach(function (p) {
+                var r = document.createElementNS(SVGNS, 'rect');
+                r.setAttribute('x', p[0]); r.setAttribute('y', p[1]);
+                r.setAttribute('width', 1); r.setAttribute('height', 1);
+                clip.appendChild(r);
+            });
+            svg.appendChild(clip);
+            edges(al).forEach(function (e) {
+                var ln = line(e, 'gp-edge-glow');
+                ln.setAttribute('clip-path', 'url(#gp-active-clip)');
+                svg.appendChild(ln);
+            });
             edges(al).forEach(function (e) { svg.appendChild(line(e, 'gp-edge-cur')); });
         }
 

@@ -163,8 +163,8 @@ body {
     .gp-edge-glow { animation: gpEdgePulse 2.8s ease-in-out infinite; }
 }
 @keyframes gpEdgePulse {
-    0%, 100% { opacity: .4; stroke-width: 5; }
-    50%      { opacity: .95; stroke-width: 11; }
+    0%, 100% { opacity: .35; stroke-width: 6; }
+    50%      { opacity: .9; stroke-width: 15; }
 }
 
 /* ---- legend ---- */
