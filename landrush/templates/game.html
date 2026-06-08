@@ -43,7 +43,15 @@
 
             <!-- header -->
             <div class="gp-head">
-                <div class="gp-eyebrow">Auction {{ game.turn + 1 }} of {{ game.turn + game.remaining_turns }}</div>
+                <div class="gp-eyebrow-row">
+                    <span class="gp-eyebrow">Auction {{ game.turn + 1 }} of {{ game.turn + game.remaining_turns }}</span>
+                    {% if player %}
+                    {% set color_names = ['red', 'blue', 'orange', 'green', 'pink', 'gold', 'purple', 'yellow', 'slate', 'mauve'] %}
+                    <span class="gp-you">You are
+                        <span class="gp-swatch" style="background: var(--player-{{ player.player_number }})"></span>
+                        {{ color_names[player.player_number - 1] }}</span>
+                    {% endif %}
+                </div>
                 <h1 class="gp-h1">
                     {% if can_bid %}Place your bids{% elif game.status == 'finished' %}Game over{% else %}{{ game.name }}{% endif %}
                     {% if player and player.bids %}<span id="gp-saved" class="gp-saved">saved &#x2714;</span>{% endif %}
@@ -52,14 +60,6 @@
                 <div class="gp-sub">
                     This auction ends <b id="time"></b> &middot;
                     <b>{{ game.remaining_payout | money }}</b> payout still to come
-                </div>
-                {% endif %}
-                {% if player %}
-                {% set color_names = ['red', 'blue', 'orange', 'green', 'pink', 'gold', 'purple', 'yellow', 'slate', 'mauve'] %}
-                <div class="gp-you">
-                    You are
-                    <span class="gp-swatch" style="background: var(--player-{{ player.player_number }})"></span>
-                    {{ color_names[player.player_number - 1] }}
                 </div>
                 {% endif %}
             </div>

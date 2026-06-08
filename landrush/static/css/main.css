@@ -66,8 +66,9 @@ body {
 .gp-sub { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
 .gp-sub b { font-family: var(--font-mono); color: var(--ink); font-weight: 700; }
 .gp-saved { color: var(--go-ink); font-size: 12px; font-weight: 700; margin-left: 8px; }
-.gp-you { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
-.gp-you .gp-swatch { width: 14px; height: 14px; }
+.gp-eyebrow-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gp-you { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.gp-you .gp-swatch { width: 12px; height: 12px; }
 
 @media (min-width: 768px) {
     .gp-layout {
