@@ -157,12 +157,14 @@ body {
     font-size: clamp(8px, 2.4cqw, 13px);
     z-index: 1;
 }
+/* the selected field breathes on its border (the glow halo), which keeps a
+   consistent, well-contrasted cue regardless of what's under the chip */
 @media (prefers-reduced-motion: no-preference) {
-    .gp-chip--cur.is-active { animation: gpPulse 1.8s ease-in-out infinite; }
+    .gp-edge-glow { animation: gpEdgePulse 2.8s ease-in-out infinite; }
 }
-@keyframes gpPulse {
-    0%, 100% { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--brand); }
-    50%      { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--brand), 0 0 0 11px var(--brand-tint); }
+@keyframes gpEdgePulse {
+    0%, 100% { opacity: .4; stroke-width: 5; }
+    50%      { opacity: .95; stroke-width: 11; }
 }
 
 /* ---- legend ---- */
