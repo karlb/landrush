@@ -75,7 +75,7 @@
                                  data-x="{{ field.index[0] }}" data-y="{{ field.index[1] }}"
                                  {%- if field.land in auction %} data-auction="cur" data-num="{{ auction.index(field.land) + 1 }}"
                                  {%- elif field.land in upcoming_auction %} data-auction="next" data-num="{{ upcoming_auction.index(field.land) + (auction | length) + 1 }}"
-                                 {%- elif field.land.owner %} data-price="{{ field.land.price | round | int }}"{% endif %}></div>
+                                 {%- elif field.land in last_auction %} data-price="{{ field.land.price | round | int }}"{% endif %}></div>
                         {% endfor %}{% endfor %}
                     </div>
                     <svg class="gp-svg" id="gp-svg" preserveAspectRatio="none"></svg>
