@@ -35,6 +35,17 @@ queries = aiosql.from_path(
 )
 
 
+@app.url_defaults
+def static_cache_buster(endpoint, values):
+    """Append the file's mtime as ?q= so a changed asset gets a fresh URL."""
+    if endpoint == "static" and "filename" in values:
+        path = os.path.join(app.static_folder, values["filename"])
+        try:
+            values["q"] = int(os.stat(path).st_mtime)
+        except OSError:
+            pass
+
+
 @app.template_filter("money")
 def money(m):
     return "" if isinstance(m, jinja2.Undefined) else "%d" % m
