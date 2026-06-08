@@ -107,25 +107,13 @@
             if (l.id === actId) return;
             edges(l).forEach(function (e) { svg.appendChild(line(e, 'gp-edge-curblue')); });
         });
-        // active field: a glow that breathes, clipped to the field interior so
-        // the pulse stays inside its border, plus the solid border on top
+        // mark the active field's cells so its background can pulse (stays
+        // inside the field, no overlap), and draw its solid border on top
+        cells.forEach(function (c) {
+            if (c.dataset.auction === 'cur') c.classList.toggle('gp-editing', c.dataset.land === actId);
+        });
         if (actId) {
-            var al = lands[actId];
-            var clip = document.createElementNS(SVGNS, 'clipPath');
-            clip.setAttribute('id', 'gp-active-clip');
-            al.cells.forEach(function (p) {
-                var r = document.createElementNS(SVGNS, 'rect');
-                r.setAttribute('x', p[0]); r.setAttribute('y', p[1]);
-                r.setAttribute('width', 1); r.setAttribute('height', 1);
-                clip.appendChild(r);
-            });
-            svg.appendChild(clip);
-            edges(al).forEach(function (e) {
-                var ln = line(e, 'gp-edge-glow');
-                ln.setAttribute('clip-path', 'url(#gp-active-clip)');
-                svg.appendChild(ln);
-            });
-            edges(al).forEach(function (e) { svg.appendChild(line(e, 'gp-edge-cur')); });
+            edges(lands[actId]).forEach(function (e) { svg.appendChild(line(e, 'gp-edge-cur')); });
         }
 
         // sold prices on owned land
