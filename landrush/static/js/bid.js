@@ -132,12 +132,20 @@
         updateEditor();
     }
 
+    // Focus the bid input only on keyboard-and-mouse devices; on touch devices
+    // it would pop the screen keyboard, also when just switching fields.
+    var autofocus = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    function focusBid() {
+        if (!autofocus) return;
+        numEl.focus({ preventScroll: true });
+        numEl.select();
+    }
+
     function select(idx) {
         editing = idx;
         updateChips();
         updateEditor();
-        numEl.focus({ preventScroll: true });
-        numEl.select();
+        focusBid();
     }
 
     // Advance to the next field, or submit when editing the last one.
@@ -180,10 +188,5 @@
 
     updateChips();
     updateEditor();
-    // Autofocus only on keyboard-and-mouse devices; on touch devices it would
-    // pop the screen keyboard over the board on every page view.
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        numEl.focus({ preventScroll: true });
-        numEl.select();
-    }
+    focusBid();
 })();
