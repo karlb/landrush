@@ -154,7 +154,7 @@
                         <input class="gp-num" id="gp-num" inputmode="numeric" value="0">
                     </div>
                     <input class="gp-range" id="gp-range" type="range"
-                           min="0" max="{{ player.money if player.money > 0 else 0 }}" step="5" value="0">
+                           min="0" max="{{ player.money if player.money > 0 else 0 }}" step="1" value="0">
                     <div class="gp-committed" id="gp-committed-wrap">
                         <span>Committed <b class="c" id="gp-committed">0</b> of
                             <b>{{ player.money if player.money > 0 else 0 }}</b></span>
