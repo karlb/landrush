@@ -147,7 +147,9 @@ body {
     width: clamp(20px, 6cqw, 30px); height: clamp(20px, 6cqw, 30px);
     border-radius: var(--radius-sm); font-size: clamp(11px, 3.4cqw, 16px);
     box-shadow: 0 1px 0 rgba(0,0,0,.25);
+    transition: transform .12s;
 }
+.gp-chip--cur.is-hover { transform: scale(1.15); }
 .gp-chip--cur.is-active { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--brand); }
 .gp-chip--bid { width: auto; height: auto; min-width: clamp(20px, 6cqw, 30px); padding: 3px 7px; gap: 4px; }
 .gp-chip--bid .gp-lotno { font-size: clamp(8px, 2.2cqw, 11px); opacity: .72; }

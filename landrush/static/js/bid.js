@@ -151,10 +151,13 @@
 
     cells.forEach(function (c) {
         if (c.dataset.auction !== 'cur') return;
-        c.addEventListener('click', function () {
-            var idx = curLands.findIndex(function (l) { return l.id === c.dataset.land; });
-            if (idx >= 0) select(idx);
-        });
+        var idx = curLands.findIndex(function (l) { return l.id === c.dataset.land; });
+        if (idx < 0) return;
+        var chip = curSlots[idx].querySelector('.gp-chip');
+        c.addEventListener('click', function () { select(idx); });
+        // hovering anywhere in the lot highlights its chip
+        c.addEventListener('mouseenter', function () { chip.classList.add('is-hover'); });
+        c.addEventListener('mouseleave', function () { chip.classList.remove('is-hover'); });
     });
 
     actionEl.addEventListener('click', advance);
