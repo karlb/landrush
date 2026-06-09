@@ -29,17 +29,12 @@
     --brand:      #44413B;
     --brand-ink:  #2B2926;
     --brand-tint: #ECE7DD;
-    --go:         #3E9B4F;
     --go-ink:     #2F7C3E;
-    --danger:     #D8413A;
-    --danger-ink: #B5302A;
-    --warning:    #C9821B;
     --warning-ink:#A06614;
     --warning-tint:#FBEFD9;
 
     --radius-sm: 4px;
     --radius-md: 6px;
-    --radius-pill: 999px;
     --shadow-card: 0 1px 2px rgba(27,26,23,.06), 0 1px 1px rgba(27,26,23,.04);
     --focus-halo: rgba(68,65,59,.28);
 
@@ -242,7 +237,6 @@ body {
 }
 .gp-btn--primary { background: var(--brand); color: #fff; border-color: var(--ink); }
 .gp-btn--primary:hover { background: var(--brand-ink); }
-.gp-btn--primary:disabled { background: var(--faint); border-color: var(--faint); cursor: not-allowed; }
 .gp-btn--secondary { background: var(--surface); color: var(--ink); }
 .gp-btn--secondary:hover { background: var(--paper-sunken); }
 
@@ -258,7 +252,7 @@ body {
 
 .gp-ov { width: 100%; border-collapse: collapse; }
 .gp-ov th { text-align: left; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 6px; }
-.gp-ov th.num, .gp-ov td.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.gp-ov th.num, .gp-ov td.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gp-ov td { padding: 8px 6px; font-size: 13.5px; border-top: 1px solid var(--line-soft); vertical-align: middle; color: var(--ink-soft); }
 .gp-ov tr.you td { background: var(--brand-tint); }
 .gp-ov td.rank { color: var(--faint); font-family: var(--font-mono); width: 16px; font-size: 12px; }
@@ -268,7 +262,6 @@ body {
 .gp-swatch { width: 13px; height: 13px; border-radius: 3px; flex: none; border: 1px solid rgba(0,0,0,.2); }
 .gp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .gp-mark { font-size: 11px; color: var(--faint); flex: none; }
-.gp-ov td.num { white-space: nowrap; }
 .gp-pwr { display: inline-flex; align-items: center; gap: 5px; justify-content: flex-end; }
 .gp-pwr i { height: 8px; background: var(--ink); border-radius: 2px; display: block; opacity: .8; }
 .gp-fields { font-size: 10.5px; color: var(--faint); margin-top: 2px; }
