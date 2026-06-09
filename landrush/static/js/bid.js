@@ -15,7 +15,6 @@
     var board = document.getElementById('gp-board');
     if (!board) return;
 
-    var money = parseInt(board.dataset.money, 10) || 0;
     var cells = Array.prototype.slice.call(board.querySelectorAll('.gp-cell'));
 
     // group current-auction cells into lands, ordered by lot number
@@ -64,6 +63,7 @@
     var tabs = Array.prototype.slice.call(document.querySelectorAll('.gp-tab'));
     var numEl = document.getElementById('gp-num');
     var rangeEl = document.getElementById('gp-range');
+    var money = parseInt(rangeEl.max, 10) || 0;
     var fieldEl = document.getElementById('gp-ed-field');
     var shapes = Array.prototype.slice.call(document.querySelectorAll('#gp-shape svg'));
     var committedWrap = document.getElementById('gp-committed-wrap');

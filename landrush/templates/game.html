@@ -5,6 +5,7 @@
 {%- endblock %}
 
 {% set can_bid = player and game.status in ('new', 'in_progress') and auction %}
+{% set budget = player.money if player and player.money > 0 else 0 %}
 
 {% block head %}
     <script src="{{ url_for('static', filename='js/moment.min.js') }}"></script>
@@ -72,8 +73,7 @@
 
             <!-- board -->
             <div class="gp-board-col">
-                <div class="gp-board" id="gp-board"
-                     data-money="{{ player.money if player and player.money > 0 else 0 }}">
+                <div class="gp-board" id="gp-board">
                     <div class="gp-grid" style="grid-template-columns: repeat({{ board.size[0] }}, 1fr)">
                         {% for row in board.rows %}{% for field in row %}
                             <div class="gp-cell {{ field.classes() }}{% if field.land in auction %} gp-cur{% elif player and field.land.owner and field.land.owner != player %} gp-faded{% endif %}"
@@ -164,10 +164,10 @@
                         <input class="gp-num" id="gp-num" inputmode="numeric" value="0">
                     </div>
                     <input class="gp-range" id="gp-range" type="range" aria-label="Your bid"
-                           min="0" max="{{ player.money if player.money > 0 else 0 }}" step="1" value="0">
+                           min="0" max="{{ budget }}" step="1" value="0">
                     <div class="gp-committed" id="gp-committed-wrap">
                         <span>Committed <b class="c" id="gp-committed">0</b> of
-                            <b>{{ player.money if player.money > 0 else 0 }}</b></span>
+                            <b>{{ budget }}</b></span>
                         <span class="gp-over" id="gp-over" hidden></span>
                     </div>
                     <div class="gp-action">
