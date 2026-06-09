@@ -266,7 +266,6 @@ body {
 .gp-pwr { display: inline-flex; align-items: center; gap: 5px; justify-content: flex-end; }
 .gp-pwr i { height: 8px; background: var(--ink); border-radius: 2px; display: block; opacity: .8; }
 .gp-fields { font-size: 10.5px; color: var(--faint); margin-top: 2px; }
-.gp-fields.tie { color: var(--brand-ink); font-weight: 700; }
 
 /* ---- notifications form rows (unchanged behaviour) ---- */
 .notify-row { display: flex; align-items: center; gap: 0.5em; margin-bottom: 8px; }

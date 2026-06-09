@@ -171,7 +171,6 @@
                             </thead>
                             <tbody>
                             {% for p in players %}
-                                {% set tie = (players | selectattr('connected_lands', 'equalto', p.connected_lands) | list | length) > 1 %}
                                 <tr class="{{ 'you' if p == player }}">
                                     <td class="rank">{{ loop.index }}</td>
                                     <td class="player">
@@ -187,7 +186,7 @@
                                     </td>
                                     <td class="num">
                                         <div class="gp-pwr"><i style="width: {{ 6 + (p.connected_lands / maxpwr * 26) | round | int }}px"></i>{{ p.connected_lands }}</div>
-                                        <div class="gp-fields {{ 'tie' if tie }}">{{ p.lands | length }} fields</div>
+                                        <div class="gp-fields">{{ p.lands | length }} fields</div>
                                     </td>
                                     <td class="num">{{ p.money | money }}</td>
                                     <td class="num">{{ p.payout | money }}</td>
