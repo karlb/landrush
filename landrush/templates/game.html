@@ -78,7 +78,6 @@
                         {% for row in board.rows %}{% for field in row %}
                             <div class="gp-cell {{ field.classes() }}{% if field.land in auction %} gp-cur{% elif field.land in upcoming_auction %} gp-next{% elif player and field.land.owner and field.land.owner != player %} gp-faded{% endif %}"
                                  data-land="{{ field.land.id }}"
-                                 data-x="{{ field.index[0] }}" data-y="{{ field.index[1] }}"
                                  {%- if field.land in auction %} data-auction="cur" data-num="{{ auction.index(field.land) + 1 }}"
                                  {%- elif field.land in upcoming_auction %} data-auction="next"{% endif %}></div>
                         {% endfor %}{% endfor %}
@@ -146,7 +145,19 @@
 
                 <div class="gp-editor">
                     <div class="gp-ed-head">
-                        <span class="gp-shape" id="gp-shape"></span>
+                        {# one shape per lot; bid.js shows the one being edited #}
+                        <span class="gp-shape" id="gp-shape">
+                            {%- for land in auction %}{% set b = land.bbox %}
+                            <svg width="{{ b[2] * 16 }}" height="{{ b[3] * 16 }}"
+                                 viewBox="{{ b[0] }} {{ b[1] }} {{ b[2] }} {{ b[3] }}"
+                                 {%- if not loop.first %} style="display: none"{% endif %}>
+                                {%- for f in land.fields %}
+                                <rect x="{{ f.index[0] }}" y="{{ f.index[1] }}" width="1" height="1"
+                                      fill="var(--brand)" stroke="var(--surface)" stroke-width="0.14"/>
+                                {%- endfor %}
+                            </svg>
+                            {%- endfor %}
+                        </span>
                         <div class="gp-ed-title">
                             <div class="gp-ed-field" id="gp-ed-field">Field 1</div>
                             <label class="gp-ed-sub" for="gp-num">Your bid</label>

@@ -23,8 +23,7 @@
     cells.forEach(function (c) {
         if (c.dataset.auction !== 'cur') return;
         var id = c.dataset.land;
-        if (!lands[id]) lands[id] = { id: id, num: +c.dataset.num, cells: [] };
-        lands[id].cells.push([+c.dataset.x, +c.dataset.y]);
+        if (!lands[id]) lands[id] = { id: id, num: +c.dataset.num };
     });
     var curLands = Object.keys(lands).map(function (k) { return lands[k]; })
                          .sort(function (a, b) { return a.num - b.num; });
@@ -67,7 +66,7 @@
     var numEl = document.getElementById('gp-num');
     var rangeEl = document.getElementById('gp-range');
     var fieldEl = document.getElementById('gp-ed-field');
-    var shapeEl = document.getElementById('gp-shape');
+    var shapes = Array.prototype.slice.call(document.querySelectorAll('#gp-shape svg'));
     var committedWrap = document.getElementById('gp-committed-wrap');
     var committedEl = document.getElementById('gp-committed');
     var overEl = document.getElementById('gp-over');
@@ -75,24 +74,10 @@
     var savedEl = document.getElementById('gp-saved');
     var hadBids = form.dataset.placed === '1';
 
-    function shapeSVG(land) {
-        var xs = land.cells.map(function (p) { return p[0]; });
-        var ys = land.cells.map(function (p) { return p[1]; });
-        var minX = Math.min.apply(null, xs), minY = Math.min.apply(null, ys);
-        var w = Math.max.apply(null, xs) - minX + 1, h = Math.max.apply(null, ys) - minY + 1;
-        var px = 16, out = '<svg width="' + (w * px) + '" height="' + (h * px) +
-            '" viewBox="0 0 ' + w + ' ' + h + '" style="display:block">';
-        land.cells.forEach(function (p) {
-            out += '<rect x="' + (p[0] - minX) + '" y="' + (p[1] - minY) +
-                '" width="1" height="1" fill="var(--brand)" stroke="var(--surface)" stroke-width="0.14"/>';
-        });
-        return out + '</svg>';
-    }
-
     function updateEditor() {
         var l = curLands[editing];
         fieldEl.textContent = 'Field ' + l.num;
-        shapeEl.innerHTML = shapeSVG(l);
+        shapes.forEach(function (s, i) { s.style.display = i === editing ? '' : 'none'; });
         numEl.value = bids[editing];
         rangeEl.value = bids[editing];
 

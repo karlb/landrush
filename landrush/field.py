@@ -105,6 +105,13 @@ class Land:
         )
 
     @property
+    def bbox(self):
+        """Bounding box of the land's fields, as (x, y, width, height)."""
+        xs = [f.index[0] for f in self.fields]
+        ys = [f.index[1] for f in self.fields]
+        return min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
+
+    @property
     def label_rect(self):
         """Largest axis-aligned rectangle of fields fully inside the land, as
         (x, y, width, height). Board overlays (auction chips, the sold price) are
