@@ -102,7 +102,7 @@
                         {% for land in last_auction %}{% set r = land.label_rect %}
                         <div class="gp-slot"
                              style="grid-column: {{ r[0] + 1 }} / span {{ r[2] }}; grid-row: {{ r[1] + 1 }} / span {{ r[3] }}">
-                            <span class="gp-price"><span class="gp-sold">sold&nbsp;for</span><span class="gp-soldamt">{{ land.price | round | int }}</span></span>
+                            <span class="gp-price"><span class="gp-sold">sold&nbsp;for</span><span class="gp-soldamt">{{ land.price | money }}</span></span>
                         </div>
                         {% endfor %}
                     </div>
@@ -130,7 +130,7 @@
                     <input type="hidden" name="turn" value="{{ game.turn }}">
                     {% for land in auction %}
                         <input type="hidden" name="bid" data-idx="{{ loop.index0 }}"
-                               value="{{ (player.bids[loop.index0] | round | int) if player.bids else 0 }}">
+                               value="{{ (player.bids[loop.index0] | money) if player.bids else 0 }}">
                     {% endfor %}
                 </form>
 
