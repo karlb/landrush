@@ -156,12 +156,15 @@ body {
     position: absolute;
     transform: translate(-50%, -50%);
     pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; gap: .3em;
+    line-height: 1.05; text-align: center;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     color: var(--ink); opacity: .6;
-    font-size: clamp(8px, 2.4cqw, 13px);
+    font-size: clamp(12px, 3.6cqw, 19px);
     z-index: 1;
 }
+.gp-price .gp-sold { font-size: .62em; opacity: .8; }
 
 /* ---- legend ---- */
 .gp-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--ink-soft); align-items: center; margin-bottom: 14px; }

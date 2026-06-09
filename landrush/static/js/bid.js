@@ -86,7 +86,7 @@
             d.className = 'gp-price';
             d.style.left = pct(r[0] + 0.5, cols);
             d.style.top = pct(r[1] + 0.5, rows);
-            d.textContent = l.price;
+            d.innerHTML = '<span class="gp-sold">sold&nbsp;for</span><span class="gp-soldamt">' + l.price + '</span>';
             board.appendChild(d);
         });
         // next-auction number chips (hollow)
