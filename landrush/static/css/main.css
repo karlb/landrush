@@ -137,10 +137,14 @@ body {
     font-variant-numeric: tabular-nums;
     line-height: 1;
 }
-.gp-chip--cur {
+/* the editor's tab chip (.gp-tab-chip) is the board chip at a fixed size */
+.gp-chip--cur, .gp-tab-chip {
     background: var(--brand); color: #fff; border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+}
+.gp-chip--cur {
     width: clamp(20px, 6cqw, 30px); height: clamp(20px, 6cqw, 30px);
-    border-radius: var(--radius-sm); font-size: clamp(11px, 3.4cqw, 16px);
+    font-size: clamp(11px, 3.4cqw, 16px);
     box-shadow: 0 1px 0 rgba(0,0,0,.25);
     transition: transform .12s;
 }
@@ -186,12 +190,7 @@ body {
 }
 .gp-tab:last-child { border-right: 0; }
 .gp-tab.on { background: var(--surface); box-shadow: inset 0 -3px 0 var(--brand); }
-.gp-tab-chip {
-    display: flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px; border-radius: var(--radius-sm);
-    background: var(--brand); color: #fff; border: 2px solid var(--ink);
-    font-family: var(--font-mono); font-weight: 700; font-size: 12px;
-}
+.gp-tab-chip { width: 22px; height: 22px; font-size: 12px; }
 .gp-tab-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 15px; color: var(--ink); font-weight: 700; }
 .gp-tab.on .gp-tab-val { color: var(--brand-ink); }
 
