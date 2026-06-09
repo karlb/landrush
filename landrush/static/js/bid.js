@@ -180,6 +180,10 @@
 
     updateChips();
     updateEditor();
-    numEl.focus({ preventScroll: true });
-    numEl.select();
+    // Autofocus only on keyboard-and-mouse devices; on touch devices it would
+    // pop the screen keyboard over the board on every page view.
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        numEl.focus({ preventScroll: true });
+        numEl.select();
+    }
 })();
