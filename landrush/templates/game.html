@@ -174,16 +174,16 @@
                                 {% set tie = (players | selectattr('connected_lands', 'equalto', p.connected_lands) | list | length) > 1 %}
                                 <tr class="{{ 'you' if p == player }}">
                                     <td class="rank">{{ loop.index }}</td>
-                                    <td>
+                                    <td class="player">
                                         <span class="gp-player {{ 'you' if p == player }}">
                                             <span class="gp-swatch" style="background: var(--player-{{ p.player_number }})"></span>
-                                            {% if p.quit %}<s>{{ p.name }}</s>{% elif p == player %}You{% else %}{{ p.name }}{% endif %}
+                                            {% if p.quit %}<s class="gp-name">{{ p.name }}</s>{% elif p == player %}<span class="gp-name">You</span>{% else %}<span class="gp-name">{{ p.name }}</span>{% endif %}
+                                            {%- if game.status != 'finished' -%}
+                                                {%- if p.quit %}<span class="gp-mark">&mdash;</span>
+                                                {%- elif p.ai %}<span class="gp-mark">AI</span>
+                                                {%- elif p.bids %}<span class="gp-mark">&#x2714;</span>{% endif -%}
+                                            {%- endif -%}
                                         </span>
-                                        {%- if game.status != 'finished' -%}
-                                            {%- if p.quit %}<span class="gp-mark">&mdash;</span>
-                                            {%- elif p.ai %}<span class="gp-mark">AI</span>
-                                            {%- elif p.bids %}<span class="gp-mark">&#x2714;</span>{% endif -%}
-                                        {%- endif -%}
                                     </td>
                                     <td class="num">
                                         <div class="gp-pwr"><i style="width: {{ 6 + (p.connected_lands / maxpwr * 26) | round | int }}px"></i>{{ p.connected_lands }}</div>

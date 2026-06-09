@@ -256,10 +256,13 @@ body {
 .gp-ov td { padding: 8px 6px; font-size: 13.5px; border-top: 1px solid var(--line-soft); vertical-align: middle; color: var(--ink-soft); }
 .gp-ov tr.you td { background: var(--brand-tint); }
 .gp-ov td.rank { color: var(--faint); font-family: var(--font-mono); width: 16px; font-size: 12px; }
-.gp-player { display: inline-flex; align-items: center; gap: 7px; }
+.gp-ov td.player { width: 100%; max-width: 0; }
+.gp-player { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; }
 .gp-player.you { font-weight: 700; color: var(--ink); }
 .gp-swatch { width: 13px; height: 13px; border-radius: 3px; flex: none; border: 1px solid rgba(0,0,0,.2); }
-.gp-mark { font-size: 11px; color: var(--faint); margin-left: 4px; }
+.gp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.gp-mark { font-size: 11px; color: var(--faint); flex: none; }
+.gp-ov td.num { white-space: nowrap; }
 .gp-pwr { display: inline-flex; align-items: center; gap: 5px; justify-content: flex-end; }
 .gp-pwr i { height: 8px; background: var(--ink); border-radius: 2px; display: block; opacity: .8; }
 .gp-fields { font-size: 10.5px; color: var(--faint); margin-top: 2px; }
