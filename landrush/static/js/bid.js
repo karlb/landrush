@@ -46,7 +46,7 @@
     var overEl = document.getElementById('gp-over');
     var actionEl = document.getElementById('gp-action');
     var savedEl = document.getElementById('gp-saved');
-    var hadBids = form.dataset.placed === '1';
+    var submitLabel = actionEl.textContent;
 
     function total() { return bids.reduce(function (a, b) { return a + b; }, 0); }
 
@@ -75,7 +75,7 @@
         if (over > 0) overEl.textContent = '−' + over + ' over';
 
         if (editing === slots.length - 1) {
-            actionEl.textContent = hadBids ? 'Update Bids' : 'Place Bids';
+            actionEl.textContent = submitLabel;
             actionEl.className = 'gp-btn gp-btn--primary';
         } else {
             actionEl.textContent = 'Next field →';

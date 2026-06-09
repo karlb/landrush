@@ -124,7 +124,7 @@
             <div class="gp-panel-col">
 
                 {% if can_bid %}
-                <form id="bid-form" method="POST" data-placed="{{ '1' if player.bids else '' }}">
+                <form id="bid-form" method="POST">
                     <input type="hidden" name="turn" value="{{ game.turn }}">
                     {% for land in auction %}
                         <input type="hidden" name="bid"
@@ -170,7 +170,7 @@
                         <span class="gp-over" id="gp-over" hidden></span>
                     </div>
                     <div class="gp-action">
-                        <button type="button" id="gp-action" class="gp-btn gp-btn--primary">Place Bids</button>
+                        <button type="button" id="gp-action" class="gp-btn gp-btn--primary">{{ 'Update' if player.bids else 'Place' }} Bids</button>
                     </div>
                 </div>
                 {% endif %}
