@@ -26,8 +26,10 @@ class Field:
     def classes(self):
         ret_vals = []
 
-        # borders
-        for name, off in offsets.items():
+        # borders; top/left come from the neighbor's bottom/right border or the
+        # board frame
+        for name in ("right", "bottom"):
+            off = offsets[name]
             other_index = (self.index[0] + off[0], self.index[1] + off[1])
             # border at edge of board
             if other_index not in self.board.all_indexes:
@@ -38,8 +40,6 @@ class Field:
             if other_field.land != self.land:
                 ret_vals.append(name + "_border")
 
-        # land class
-        ret_vals.append(self.land.id)
         ret_vals.append("free-land-%d" % self.land.color)
 
         # background color
