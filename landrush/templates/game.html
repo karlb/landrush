@@ -77,8 +77,7 @@
                     <div class="gp-grid" style="grid-template-columns: repeat({{ board.size[0] }}, 1fr)">
                         {% for row in board.rows %}{% for field in row %}
                             <div class="gp-cell {{ field.classes() }}{% if field.land in auction %} gp-cur{% elif player and field.land.owner and field.land.owner != player %} gp-faded{% endif %}"
-                                 data-land="{{ field.land.id }}"
-                                 {%- if field.land in auction %} data-auction="cur" data-num="{{ auction.index(field.land) + 1 }}"{% endif %}></div>
+                                 data-land="{{ field.land.id }}"></div>
                         {% endfor %}{% endfor %}
                     </div>
 
@@ -87,7 +86,7 @@
                        updated live by bid.js; next/sold are static. #}
                     <div class="gp-overlay" style="grid-template-columns: repeat({{ board.size[0] }}, 1fr); grid-template-rows: repeat({{ board.size[1] }}, 1fr)">
                         {% for land in auction %}{% set r = land.label_rect %}
-                        <div class="gp-slot" data-cur="{{ loop.index0 }}" data-land="{{ land.id }}"
+                        <div class="gp-slot" data-cur data-land="{{ land.id }}"
                              style="grid-column: {{ r[0] + 1 }} / span {{ r[2] }}; grid-row: {{ r[1] + 1 }} / span {{ r[3] }}">
                             <span class="gp-chip gp-chip--cur"><span class="gp-lotno">{{ loop.index }}</span><span class="gp-amt"></span></span>
                         </div>

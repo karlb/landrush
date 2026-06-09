@@ -6,61 +6,36 @@
  * and wires the bid editor: field tabs, number field, slider, the
  * committed-vs-money line, and the Next field / Place Bids button.
  *
- * The board is a CSS grid of .gp-cell divs carrying their land id and auction
- * state in data-* attributes; the current lots are derived from those.
+ * The current lots are the .gp-slot[data-cur] elements, in lot order; their
+ * data-land ids tie them to the board's .gp-cell divs.
  */
 (function () {
     'use strict';
 
     var board = document.getElementById('gp-board');
-    if (!board) return;
+    var form = document.getElementById('bid-form');
+    // No editor (spectator view, or a finished game with no current auction):
+    // the static server-rendered chips are all we need.
+    if (!board || !form) return;
 
+    var slots = Array.prototype.slice.call(board.querySelectorAll('.gp-slot[data-cur]'));
+    if (!slots.length) return;
+    var chips = slots.map(function (s) { return s.querySelector('.gp-chip'); });
+    var amts = chips.map(function (c) { return c.querySelector('.gp-amt'); });
+
+    // each lot's board cells, for selecting by click and the editing pulse
     var cells = Array.prototype.slice.call(board.querySelectorAll('.gp-cell'));
-
-    // group current-auction cells into lands, ordered by lot number
-    var lands = {};
-    cells.forEach(function (c) {
-        if (c.dataset.auction !== 'cur') return;
-        var id = c.dataset.land;
-        if (!lands[id]) lands[id] = { id: id, num: +c.dataset.num };
+    var lotCells = slots.map(function (s) {
+        return cells.filter(function (c) { return c.dataset.land === s.dataset.land; });
     });
-    var curLands = Object.keys(lands).map(function (k) { return lands[k]; })
-                         .sort(function (a, b) { return a.num - b.num; });
 
     // --- bid state ---
-    var form = document.getElementById('bid-form');
-    var hidden = form ? Array.prototype.slice.call(form.querySelectorAll('input[name="bid"]')) : [];
-    var bids = curLands.map(function (_, i) { return hidden[i] ? (parseInt(hidden[i].value, 10) || 0) : 0; });
+    var hidden = Array.prototype.slice.call(form.querySelectorAll('input[name="bid"]'));
+    var bids = hidden.map(function (h) { return parseInt(h.value, 10) || 0; });
     var editing = 0;
 
-    // server-rendered current-auction chip slots, indexed by lot
-    var curSlots = [];
-    Array.prototype.slice.call(board.querySelectorAll('.gp-slot[data-cur]'))
-        .forEach(function (s) { curSlots[+s.dataset.cur] = s; });
-
-    function total() { return bids.reduce(function (a, b) { return a + b; }, 0); }
-    function activeId() { return curLands.length ? curLands[editing].id : null; }
-
-    // Show the bid amount on each current-auction chip once entered, highlight the
-    // field being edited, and pulse its cells.
-    function updateChips() {
-        var actId = activeId();
-        curSlots.forEach(function (slot, i) {
-            var bid = bids[i] || 0, chip = slot.querySelector('.gp-chip');
-            chip.classList.toggle('gp-chip--bid', bid > 0);
-            chip.classList.toggle('is-active', i === editing);
-            chip.querySelector('.gp-amt').textContent = bid > 0 ? bid : '';
-        });
-        cells.forEach(function (c) {
-            if (c.dataset.auction === 'cur') c.classList.toggle('gp-editing', c.dataset.land === actId);
-        });
-    }
-
-    // No editor (spectator view, or a finished game with no current auction): the
-    // static server-rendered chips are all we need.
-    if (!curLands.length || !form) return;
-
     var tabs = Array.prototype.slice.call(document.querySelectorAll('.gp-tab'));
+    var tabVals = tabs.map(function (t) { return t.querySelector('.gp-tab-val'); });
     var numEl = document.getElementById('gp-num');
     var rangeEl = document.getElementById('gp-range');
     var money = parseInt(rangeEl.max, 10) || 0;
@@ -73,47 +48,47 @@
     var savedEl = document.getElementById('gp-saved');
     var hadBids = form.dataset.placed === '1';
 
-    function updateEditor() {
-        var l = curLands[editing];
-        fieldEl.textContent = 'Field ' + l.num;
+    function total() { return bids.reduce(function (a, b) { return a + b; }, 0); }
+
+    // Refresh chips, tabs, and the editor from the bid state: show entered
+    // amounts, highlight the lot being edited, recompute the committed line.
+    function update() {
+        chips.forEach(function (chip, i) {
+            var bid = bids[i];
+            chip.classList.toggle('gp-chip--bid', bid > 0);
+            chip.classList.toggle('is-active', i === editing);
+            amts[i].textContent = bid > 0 ? bid : '';
+            tabs[i].classList.toggle('on', i === editing);
+            tabVals[i].textContent = bid > 0 ? bid : '—';
+        });
+
+        fieldEl.textContent = 'Field ' + (editing + 1);
         shapes.forEach(function (s, i) { s.style.display = i === editing ? '' : 'none'; });
         numEl.value = bids[editing];
         rangeEl.value = bids[editing];
 
         var t = total(), over = Math.max(0, t - money);
         committedEl.textContent = t;
-        rangeEl.className = 'gp-range' + (over > 0 ? ' warn' : '');
-        if (over > 0) {
-            committedWrap.classList.add('over');
-            overEl.hidden = false;
-            overEl.textContent = '−' + over + ' over';
-        } else {
-            committedWrap.classList.remove('over');
-            overEl.hidden = true;
-        }
+        rangeEl.classList.toggle('warn', over > 0);
+        committedWrap.classList.toggle('over', over > 0);
+        overEl.hidden = over === 0;
+        if (over > 0) overEl.textContent = '−' + over + ' over';
 
-        if (editing === curLands.length - 1) {
+        if (editing === slots.length - 1) {
             actionEl.textContent = hadBids ? 'Update Bids' : 'Place Bids';
             actionEl.className = 'gp-btn gp-btn--primary';
         } else {
             actionEl.textContent = 'Next field →';
             actionEl.className = 'gp-btn gp-btn--secondary';
         }
-
-        tabs.forEach(function (tb, i) {
-            tb.classList.toggle('on', i === editing);
-            var v = tb.querySelector('.gp-tab-val');
-            if (v) v.textContent = bids[i] > 0 ? bids[i] : '—';
-        });
     }
 
     function setBid(v) {
         v = Math.max(0, Math.min(money, v | 0));
         bids[editing] = v;
-        if (hidden[editing]) hidden[editing].value = v;
+        hidden[editing].value = v;
         if (savedEl) savedEl.style.display = 'none';
-        updateChips();
-        updateEditor();
+        update();
     }
 
     // Focus the bid input only on keyboard-and-mouse devices; on touch devices
@@ -126,15 +101,16 @@
     }
 
     function select(idx) {
+        lotCells[editing].forEach(function (c) { c.classList.remove('gp-editing'); });
         editing = idx;
-        updateChips();
-        updateEditor();
+        lotCells[editing].forEach(function (c) { c.classList.add('gp-editing'); });
+        update();
         focusBid();
     }
 
     // Advance to the next field, or submit when editing the last one.
     function advance() {
-        if (editing === curLands.length - 1) form.submit();
+        if (editing === slots.length - 1) form.submit();
         else select(editing + 1);
     }
 
@@ -149,20 +125,16 @@
 
     tabs.forEach(function (tb, i) { tb.addEventListener('click', function () { select(i); }); });
 
-    cells.forEach(function (c) {
-        if (c.dataset.auction !== 'cur') return;
-        var idx = curLands.findIndex(function (l) { return l.id === c.dataset.land; });
-        if (idx < 0) return;
-        var chip = curSlots[idx].querySelector('.gp-chip');
-        c.addEventListener('click', function () { select(idx); });
-        // hovering anywhere in the lot highlights its chip
-        c.addEventListener('mouseenter', function () { chip.classList.add('is-hover'); });
-        c.addEventListener('mouseleave', function () { chip.classList.remove('is-hover'); });
+    lotCells.forEach(function (lc, idx) {
+        lc.forEach(function (c) {
+            c.addEventListener('click', function () { select(idx); });
+            // hovering anywhere in the lot highlights its chip
+            c.addEventListener('mouseenter', function () { chips[idx].classList.add('is-hover'); });
+            c.addEventListener('mouseleave', function () { chips[idx].classList.remove('is-hover'); });
+        });
     });
 
     actionEl.addEventListener('click', advance);
 
-    updateChips();
-    updateEditor();
-    focusBid();
+    select(0);
 })();
