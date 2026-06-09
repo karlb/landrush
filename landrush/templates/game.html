@@ -44,7 +44,13 @@
             <!-- header -->
             <div class="gp-head">
                 <div class="gp-eyebrow-row">
-                    <span class="gp-eyebrow">Auction {{ game.turn + 1 }} of {{ game.turn + game.remaining_turns }}</span>
+                    <span class="gp-eyebrow">
+                        {%- if game.remaining_turns > 0 -%}
+                            Auction {{ game.turn + 1 }} of {{ game.turn + game.remaining_turns }}
+                        {%- else -%}
+                            Last auction finished
+                        {%- endif -%}
+                    </span>
                     {% if player %}
                     {% set color_names = ['red', 'blue', 'orange', 'green', 'pink', 'gold', 'purple', 'yellow', 'slate', 'mauve'] %}
                     <span class="gp-you">You are
