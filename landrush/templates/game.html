@@ -149,11 +149,11 @@
                         <span class="gp-shape" id="gp-shape"></span>
                         <div class="gp-ed-title">
                             <div class="gp-ed-field" id="gp-ed-field">Field 1</div>
-                            <div class="gp-ed-sub">Your bid</div>
+                            <label class="gp-ed-sub" for="gp-num">Your bid</label>
                         </div>
                         <input class="gp-num" id="gp-num" inputmode="numeric" value="0">
                     </div>
-                    <input class="gp-range" id="gp-range" type="range"
+                    <input class="gp-range" id="gp-range" type="range" aria-label="Your bid"
                            min="0" max="{{ player.money if player.money > 0 else 0 }}" step="1" value="0">
                     <div class="gp-committed" id="gp-committed-wrap">
                         <span>Committed <b class="c" id="gp-committed">0</b> of
