@@ -168,6 +168,7 @@ body {
 .gp-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--ink-soft); align-items: center; margin-bottom: 14px; }
 .gp-legend .k { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .gp-key { width: 15px; height: 15px; border-radius: 3px; box-sizing: border-box; flex: none; }
+.gp-key + .gp-key { margin-left: -5px; }  /* overlap paired keys ("Bidding now") */
 .gp-key--edit { background: var(--brand); border: 2px solid var(--ink); }
 .gp-key--cur  { background: var(--brand-tint); border: 2px solid var(--brand); }
 .gp-key--next { background: var(--paper); border: 2px dashed var(--ink); }
