@@ -52,9 +52,10 @@
                         {%- endif -%}
                     </span>
                     {% if player %}
+                    {# order matches the --player-N palette in main.css #}
                     {% set color_names = ['red', 'blue', 'orange', 'green', 'pink', 'gold', 'purple', 'yellow', 'slate', 'mauve'] %}
                     <span class="gp-you">You are
-                        <span class="gp-swatch" style="background: var(--player-{{ player.player_number }})"></span>
+                        <span class="gp-swatch background-p{{ player.player_number }}"></span>
                         {{ color_names[player.player_number - 1] }}</span>
                     {% endif %}
                 </div>
@@ -215,7 +216,7 @@
                                     <td class="rank">{{ loop.index }}</td>
                                     <td class="player">
                                         <span class="gp-player {{ 'you' if p == player }}">
-                                            <span class="gp-swatch" style="background: var(--player-{{ p.player_number }})"></span>
+                                            <span class="gp-swatch background-p{{ p.player_number }}"></span>
                                             {% if p.quit %}<s class="gp-name">{{ p.name }}</s>{% elif p == player %}<span class="gp-name">You</span>{% else %}<span class="gp-name">{{ p.name }}</span>{% endif %}
                                             {%- if game.status != 'finished' -%}
                                                 {%- if p.quit %}<span class="gp-mark">&mdash;</span>
