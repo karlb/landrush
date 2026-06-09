@@ -48,10 +48,9 @@
         var actId = activeId();
         curSlots.forEach(function (slot, i) {
             var bid = bids[i] || 0, chip = slot.querySelector('.gp-chip');
-            chip.className = 'gp-chip gp-chip--cur' + (bid > 0 ? ' gp-chip--bid' : '') + (i === editing ? ' is-active' : '');
-            chip.innerHTML = bid > 0
-                ? '<span class="gp-lotno">' + (i + 1) + '</span><span class="gp-amt">' + bid + '</span>'
-                : '<span class="gp-lotno">' + (i + 1) + '</span>';
+            chip.classList.toggle('gp-chip--bid', bid > 0);
+            chip.classList.toggle('is-active', i === editing);
+            chip.querySelector('.gp-amt').textContent = bid > 0 ? bid : '';
         });
         cells.forEach(function (c) {
             if (c.dataset.auction === 'cur') c.classList.toggle('gp-editing', c.dataset.land === actId);

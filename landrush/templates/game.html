@@ -90,7 +90,7 @@
                         {% for land in auction %}{% set r = land.label_rect %}
                         <div class="gp-slot" data-cur="{{ loop.index0 }}" data-land="{{ land.id }}"
                              style="grid-column: {{ r[0] + 1 }} / span {{ r[2] }}; grid-row: {{ r[1] + 1 }} / span {{ r[3] }}">
-                            <span class="gp-chip gp-chip--cur"><span class="gp-lotno">{{ loop.index }}</span></span>
+                            <span class="gp-chip gp-chip--cur"><span class="gp-lotno">{{ loop.index }}</span><span class="gp-amt"></span></span>
                         </div>
                         {% endfor %}
                         {% for land in upcoming_auction %}{% set r = land.label_rect %}
