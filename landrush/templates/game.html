@@ -77,10 +77,9 @@
                      data-money="{{ player.money if player and player.money > 0 else 0 }}">
                     <div class="gp-grid" style="grid-template-columns: repeat({{ board.size[0] }}, 1fr)">
                         {% for row in board.rows %}{% for field in row %}
-                            <div class="gp-cell {{ field.classes() }}{% if field.land in auction %} gp-cur{% elif field.land in upcoming_auction %} gp-next{% elif player and field.land.owner and field.land.owner != player %} gp-faded{% endif %}"
+                            <div class="gp-cell {{ field.classes() }}{% if field.land in auction %} gp-cur{% elif player and field.land.owner and field.land.owner != player %} gp-faded{% endif %}"
                                  data-land="{{ field.land.id }}"
-                                 {%- if field.land in auction %} data-auction="cur" data-num="{{ auction.index(field.land) + 1 }}"
-                                 {%- elif field.land in upcoming_auction %} data-auction="next"{% endif %}></div>
+                                 {%- if field.land in auction %} data-auction="cur" data-num="{{ auction.index(field.land) + 1 }}"{% endif %}></div>
                         {% endfor %}{% endfor %}
                     </div>
 
@@ -103,7 +102,7 @@
                         {% for land in last_auction %}{% set r = land.label_rect %}
                         <div class="gp-slot"
                              style="grid-column: {{ r[0] + 1 }} / span {{ r[2] }}; grid-row: {{ r[1] + 1 }} / span {{ r[3] }}">
-                            <span class="gp-price"><span class="gp-sold">sold&nbsp;for</span><span class="gp-soldamt">{{ land.price | money }}</span></span>
+                            <span class="gp-price"><span class="gp-sold">sold&nbsp;for</span><span>{{ land.price | money }}</span></span>
                         </div>
                         {% endfor %}
                     </div>
@@ -130,14 +129,14 @@
                 <form id="bid-form" method="POST" data-placed="{{ '1' if player.bids else '' }}">
                     <input type="hidden" name="turn" value="{{ game.turn }}">
                     {% for land in auction %}
-                        <input type="hidden" name="bid" data-idx="{{ loop.index0 }}"
+                        <input type="hidden" name="bid"
                                value="{{ (player.bids[loop.index0] | money) if player.bids else 0 }}">
                     {% endfor %}
                 </form>
 
                 <div class="gp-tabs">
                     {% for land in auction %}
-                    <button type="button" class="gp-tab" data-idx="{{ loop.index0 }}">
+                    <button type="button" class="gp-tab">
                         <span class="gp-tab-chip">{{ loop.index }}</span>
                         <b class="gp-tab-val">&mdash;</b>
                     </button>
