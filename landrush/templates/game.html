@@ -74,9 +74,32 @@
                                  data-land="{{ field.land.id }}"
                                  data-x="{{ field.index[0] }}" data-y="{{ field.index[1] }}"
                                  {%- if field.land in auction %} data-auction="cur" data-num="{{ auction.index(field.land) + 1 }}"
-                                 {%- elif field.land in upcoming_auction %} data-auction="next" data-num="{{ upcoming_auction.index(field.land) + (auction | length) + 1 }}"
-                                 {%- elif field.land in last_auction %} data-price="{{ field.land.price | round | int }}"{% endif %}></div>
+                                 {%- elif field.land in upcoming_auction %} data-auction="next"{% endif %}></div>
                         {% endfor %}{% endfor %}
+                    </div>
+
+                    {# Overlay chips/labels, each spanning the largest rectangle inside its land
+                       so the grid centers them in the land's body. Current-auction chips are
+                       updated live by bid.js; next/sold are static. #}
+                    <div class="gp-overlay" style="grid-template-columns: repeat({{ board.size[0] }}, 1fr); grid-template-rows: repeat({{ board.size[1] }}, 1fr)">
+                        {% for land in auction %}{% set r = land.label_rect %}
+                        <div class="gp-slot" data-cur="{{ loop.index0 }}" data-land="{{ land.id }}"
+                             style="grid-column: {{ r[0] + 1 }} / span {{ r[2] }}; grid-row: {{ r[1] + 1 }} / span {{ r[3] }}">
+                            <span class="gp-chip gp-chip--cur"><span class="gp-lotno">{{ loop.index }}</span></span>
+                        </div>
+                        {% endfor %}
+                        {% for land in upcoming_auction %}{% set r = land.label_rect %}
+                        <div class="gp-slot"
+                             style="grid-column: {{ r[0] + 1 }} / span {{ r[2] }}; grid-row: {{ r[1] + 1 }} / span {{ r[3] }}">
+                            <span class="gp-chip gp-chip--next">{{ loop.index + (auction | length) }}</span>
+                        </div>
+                        {% endfor %}
+                        {% for land in last_auction %}{% set r = land.label_rect %}
+                        <div class="gp-slot"
+                             style="grid-column: {{ r[0] + 1 }} / span {{ r[2] }}; grid-row: {{ r[1] + 1 }} / span {{ r[3] }}">
+                            <span class="gp-price"><span class="gp-sold">sold&nbsp;for</span><span class="gp-soldamt">{{ land.price | round | int }}</span></span>
+                        </div>
+                        {% endfor %}
                     </div>
                 </div>
 

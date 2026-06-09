@@ -1,12 +1,13 @@
 /* Land Rush — gameplay interactions.
  *
- * Draws the per-land overlay on the board (numbered chips for the current and
- * upcoming auctions, sold prices on owned land) and wires the bid editor: field
- * tabs, number field, slider, the
+ * The board overlay (auction chips, the sold price) is rendered server-side as
+ * grid-spanning .gp-slot elements (see field.py Land.label_rect + game.html). This
+ * script only updates the current-auction chips as the player edits their bids,
+ * and wires the bid editor: field tabs, number field, slider, the
  * committed-vs-money line, and the Next field / Place Bids button.
  *
- * The board is a plain CSS grid of .gp-cell divs carrying their grid position and
- * auction state in data-* attributes; all geometry is derived from those here.
+ * The board is a CSS grid of .gp-cell divs carrying their land id and auction
+ * state in data-* attributes; the current lots are derived from those.
  */
 (function () {
     'use strict';
@@ -17,46 +18,16 @@
     var money = parseInt(board.dataset.money, 10) || 0;
     var cells = Array.prototype.slice.call(board.querySelectorAll('.gp-cell'));
 
-    // board dimensions
-    var cols = 0, rows = 0;
-    cells.forEach(function (c) {
-        var x = +c.dataset.x, y = +c.dataset.y;
-        if (x + 1 > cols) cols = x + 1;
-        if (y + 1 > rows) rows = y + 1;
-    });
-
-    // group cells into lands
+    // group current-auction cells into lands, ordered by lot number
     var lands = {};
     cells.forEach(function (c) {
+        if (c.dataset.auction !== 'cur') return;
         var id = c.dataset.land;
-        if (!lands[id]) lands[id] = { id: id, cells: [], set: {}, kind: '', num: 0, price: null };
-        var x = +c.dataset.x, y = +c.dataset.y;
-        lands[id].cells.push([x, y]);
-        lands[id].set[x + ',' + y] = true;
-        if (c.dataset.auction) { lands[id].kind = c.dataset.auction; lands[id].num = +c.dataset.num; }
-        if (c.dataset.price != null) lands[id].price = +c.dataset.price;
+        if (!lands[id]) lands[id] = { id: id, num: +c.dataset.num, cells: [] };
+        lands[id].cells.push([+c.dataset.x, +c.dataset.y]);
     });
-
-    var all = Object.keys(lands).map(function (k) { return lands[k]; });
-    var curLands = all.filter(function (l) { return l.kind === 'cur'; })
-                      .sort(function (a, b) { return a.num - b.num; });
-    var nextLands = all.filter(function (l) { return l.kind === 'next'; });
-    var ownedLands = all.filter(function (l) { return l.kind === '' && l.price != null; });
-
-    // representative cell: the land cell closest to its centroid
-    function rep(land) {
-        var cs = land.cells, cx = 0, cy = 0;
-        cs.forEach(function (p) { cx += p[0] + 0.5; cy += p[1] + 0.5; });
-        cx /= cs.length; cy /= cs.length;
-        var best = Infinity, r = cs[0];
-        cs.forEach(function (p) {
-            var d = Math.pow(p[0] + 0.5 - cx, 2) + Math.pow(p[1] + 0.5 - cy, 2);
-            if (d < best) { best = d; r = p; }
-        });
-        return r;
-    }
-
-    function pct(v, n) { return (v / n * 100) + '%'; }
+    var curLands = Object.keys(lands).map(function (k) { return lands[k]; })
+                         .sort(function (a, b) { return a.num - b.num; });
 
     // --- bid state ---
     var form = document.getElementById('bid-form');
@@ -64,55 +35,33 @@
     var bids = curLands.map(function (_, i) { return hidden[i] ? (parseInt(hidden[i].value, 10) || 0) : 0; });
     var editing = 0;
 
+    // server-rendered current-auction chip slots, indexed by lot
+    var curSlots = [];
+    Array.prototype.slice.call(board.querySelectorAll('.gp-slot[data-cur]'))
+        .forEach(function (s) { curSlots[+s.dataset.cur] = s; });
+
     function total() { return bids.reduce(function (a, b) { return a + b; }, 0); }
     function activeId() { return curLands.length ? curLands[editing].id : null; }
 
-    function renderOverlay() {
-        Array.prototype.slice.call(board.querySelectorAll('.gp-chip, .gp-price'))
-            .forEach(function (e) { e.remove(); });
-
+    // Show the bid amount on each current-auction chip once entered, highlight the
+    // field being edited, and pulse its cells.
+    function updateChips() {
         var actId = activeId();
-
-        // current and upcoming fields use the normal grid borders; only mark the
-        // active field's cells so its background can pulse (stays inside the
-        // field, no overlap)
+        curSlots.forEach(function (slot, i) {
+            var bid = bids[i] || 0, chip = slot.querySelector('.gp-chip');
+            chip.className = 'gp-chip gp-chip--cur' + (bid > 0 ? ' gp-chip--bid' : '') + (i === editing ? ' is-active' : '');
+            chip.innerHTML = bid > 0
+                ? '<span class="gp-lotno">' + (i + 1) + '</span><span class="gp-amt">' + bid + '</span>'
+                : '<span class="gp-lotno">' + (i + 1) + '</span>';
+        });
         cells.forEach(function (c) {
             if (c.dataset.auction === 'cur') c.classList.toggle('gp-editing', c.dataset.land === actId);
         });
-
-        // sold prices on owned land
-        ownedLands.forEach(function (l) {
-            var r = rep(l), d = document.createElement('div');
-            d.className = 'gp-price';
-            d.style.left = pct(r[0] + 0.5, cols);
-            d.style.top = pct(r[1] + 0.5, rows);
-            d.innerHTML = '<span class="gp-sold">sold&nbsp;for</span><span class="gp-soldamt">' + l.price + '</span>';
-            board.appendChild(d);
-        });
-        // next-auction number chips (hollow)
-        nextLands.forEach(function (l) {
-            var r = rep(l), d = document.createElement('div');
-            d.className = 'gp-chip gp-chip--next';
-            d.style.left = pct(r[0] + 0.5, cols);
-            d.style.top = pct(r[1] + 0.5, rows);
-            d.textContent = l.num;
-            board.appendChild(d);
-        });
-        // current-auction chips (show the bid once placed)
-        curLands.forEach(function (l, i) {
-            var r = rep(l), bid = bids[i] || 0, d = document.createElement('div');
-            d.className = 'gp-chip gp-chip--cur' + (bid > 0 ? ' gp-chip--bid' : '') + (i === editing ? ' is-active' : '');
-            d.style.left = pct(r[0] + 0.5, cols);
-            d.style.top = pct(r[1] + 0.5, rows);
-            if (bid > 0) d.innerHTML = '<span class="gp-lotno">' + l.num + '</span><span class="gp-amt">' + bid + '</span>';
-            else d.textContent = l.num;
-            board.appendChild(d);
-        });
     }
 
-    // The board overlay is all we need when there is no bid editor (spectator
-    // view, or a finished game with no current auction).
-    if (!curLands.length || !form) { renderOverlay(); return; }
+    // No editor (spectator view, or a finished game with no current auction): the
+    // static server-rendered chips are all we need.
+    if (!curLands.length || !form) return;
 
     var tabs = Array.prototype.slice.call(document.querySelectorAll('.gp-tab'));
     var numEl = document.getElementById('gp-num');
@@ -179,13 +128,13 @@
         bids[editing] = v;
         if (hidden[editing]) hidden[editing].value = v;
         if (savedEl) savedEl.style.display = 'none';
-        renderOverlay();
+        updateChips();
         updateEditor();
     }
 
     function select(idx) {
         editing = idx;
-        renderOverlay();
+        updateChips();
         updateEditor();
         numEl.focus({ preventScroll: true });
         numEl.select();
@@ -229,7 +178,7 @@
 
     actionEl.addEventListener('click', advance);
 
-    renderOverlay();
+    updateChips();
     updateEditor();
     numEl.focus({ preventScroll: true });
     numEl.select();

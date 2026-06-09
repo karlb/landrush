@@ -104,6 +104,34 @@ class Land:
             for f in self.fields
         )
 
+    @property
+    def label_rect(self):
+        """Largest axis-aligned rectangle of fields fully inside the land, as
+        (x, y, width, height). Board overlays (auction chips, the sold price) are
+        placed here so they sit in the land's body — the long arm of an L, say —
+        rather than in a concave notch where they'd spill onto neighbours."""
+        cells = {f.index for f in self.fields}
+        xs = [i[0] for i in cells]
+        ys = [i[1] for i in cells]
+        minx, maxx, miny, maxy = min(xs), max(xs), min(ys), max(ys)
+        width = maxx - minx + 1
+        heights = [0] * width
+        best, best_area = (minx, miny, 1, 1), 0
+        for y in range(miny, maxy + 1):
+            for x in range(width):
+                heights[x] = heights[x] + 1 if (minx + x, y) in cells else 0
+            for left in range(width):
+                min_h = heights[left]
+                for right in range(left, width):
+                    min_h = min(min_h, heights[right])
+                    if min_h == 0:
+                        break
+                    area = min_h * (right - left + 1)
+                    if area > best_area:
+                        best_area = area
+                        best = (minx + left, y - min_h + 1, right - left + 1, min_h)
+        return best
+
 
 class Board:
     def __init__(self, size=(10, 10), joins=20):
