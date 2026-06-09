@@ -118,13 +118,10 @@ class Land:
         placed here so they sit in the land's body — the long arm of an L, say —
         rather than in a concave notch where they'd spill onto neighbours."""
         cells = {f.index for f in self.fields}
-        xs = [i[0] for i in cells]
-        ys = [i[1] for i in cells]
-        minx, maxx, miny, maxy = min(xs), max(xs), min(ys), max(ys)
-        width = maxx - minx + 1
+        minx, miny, width, height = self.bbox
         heights = [0] * width
         best, best_area = (minx, miny, 1, 1), 0
-        for y in range(miny, maxy + 1):
+        for y in range(miny, miny + height):
             for x in range(width):
                 heights[x] = heights[x] + 1 if (minx + x, y) in cells else 0
             for left in range(width):
