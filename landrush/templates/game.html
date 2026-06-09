@@ -10,11 +10,10 @@
     <script src="{{ url_for('static', filename='js/moment.min.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            {% if game.next_auction_time %}
+            {% if game.next_auction_time and game.remaining_turns > 0 %}
                 function update_auction_end() {
-                    var el = document.getElementById('time');
-                    if (!el) return;
-                    el.innerHTML = moment.utc('{{ game.next_auction_time.isoformat() }}').fromNow();
+                    document.getElementById('time').innerHTML =
+                        moment.utc('{{ game.next_auction_time.isoformat() }}').fromNow();
                 }
                 update_auction_end();
                 setInterval(update_auction_end, 5000);
