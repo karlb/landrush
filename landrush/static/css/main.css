@@ -107,7 +107,6 @@ body {
 .gp-cell.right_border  { border-right:  3px solid var(--grid-line); }
 .gp-cell.bottom_border { border-bottom: 3px solid var(--grid-line); }
 .gp-cell.gp-cur { background-color: var(--brand-tint); cursor: pointer; }
-.gp-cell.gp-cur.gp-hover { filter: brightness(.95); }
 /* the selected field breathes via its background, so the cue stays inside the
    field with no overlap onto neighbours */
 .gp-cell.gp-editing::after {

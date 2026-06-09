@@ -149,23 +149,12 @@
 
     tabs.forEach(function (tb, i) { tb.addEventListener('click', function () { select(i); }); });
 
-    // cells grouped by land, so hovering anywhere lights the whole field
-    var cellsByLand = {};
-    cells.forEach(function (c) {
-        (cellsByLand[c.dataset.land] = cellsByLand[c.dataset.land] || []).push(c);
-    });
-    function setHover(land, on) {
-        (cellsByLand[land] || []).forEach(function (c) { c.classList.toggle('gp-hover', on); });
-    }
-
     cells.forEach(function (c) {
         if (c.dataset.auction !== 'cur') return;
         c.addEventListener('click', function () {
             var idx = curLands.findIndex(function (l) { return l.id === c.dataset.land; });
             if (idx >= 0) select(idx);
         });
-        c.addEventListener('mouseenter', function () { setHover(c.dataset.land, true); });
-        c.addEventListener('mouseleave', function () { setHover(c.dataset.land, false); });
     });
 
     actionEl.addEventListener('click', advance);
