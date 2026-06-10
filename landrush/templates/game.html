@@ -73,8 +73,7 @@
                 </h1>
                 {% if game.next_auction_time and game.remaining_turns > 0 %}
                 <div class="gp-sub">
-                    This auction ends <b id="time"></b> &middot;
-                    <b>{{ game.remaining_payout | money }}</b> payout still to come
+                    This auction ends <b id="time"></b>
                 </div>
                 {% endif %}
             </div>
@@ -249,6 +248,10 @@
                     <div class="gp-card__foot">
                         Waiting for {{ game.number_of_players - (game.players | length) }} more players to join.
                         <a href="mailto:?subject=Join my Land Rush game!&body=I'm playing a game of Land Rush and you can join me at%0D{{ game.url() }}%0D%0DLand Rush is a simple auction based game. If you'd like to find out more about it, go to%0D{{ index_url }}">Invite players</a>.
+                    </div>
+                    {% else %}
+                    <div class="gp-card__foot">
+                        <b>{{ game.remaining_payout | money }}</b> payout still to come
                     </div>
                     {% endif %}
                 </div>
