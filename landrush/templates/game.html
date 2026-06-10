@@ -60,7 +60,15 @@
                     {% endif %}
                 </div>
                 <h1 class="gp-h1">
-                    {% if can_bid %}Place your bids{% elif game.status == 'finished' %}Game over{% else %}{{ game.name }}{% endif %}
+                    {% if can_bid %}Place your bids
+                    {%- elif game.status == 'finished' and player %}
+                        {%- set rank = players.index(player) + 1 %}
+                        {%- if rank == 1 %}You have won!
+                        {%- elif rank == players | length %}You finished last
+                        {%- else %}You finished {{ rank }}{{ 'nd' if rank == 2 else 'rd' if rank == 3 else 'th' }}
+                        {%- endif %}
+                    {%- elif game.status == 'finished' %}Game over
+                    {%- else %}{{ game.name }}{% endif %}
                     {% if player and player.bids %}<span id="gp-saved" class="gp-saved">saved &#x2714;</span>{% endif %}
                 </h1>
                 {% if game.next_auction_time and game.remaining_turns > 0 %}
