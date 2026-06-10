@@ -47,6 +47,7 @@
                     <span class="gp-eyebrow">
                         {%- if game.remaining_turns > 0 -%}
                             Auction {{ game.turn + 1 }} of {{ game.turn + game.remaining_turns }}
+                            {%- if game.next_auction_time %} &middot; ends <span id="time"></span>{% endif %}
                         {%- else -%}
                             Last auction finished
                         {%- endif -%}
@@ -71,11 +72,6 @@
                     {%- else %}{{ game.name }}{% endif %}
                     {% if player and player.bids %}<span id="gp-saved" class="gp-saved">saved &#x2714;</span>{% endif %}
                 </h1>
-                {% if game.next_auction_time and game.remaining_turns > 0 %}
-                <div class="gp-sub">
-                    This auction ends <b id="time"></b>
-                </div>
-                {% endif %}
             </div>
 
             <!-- board -->
