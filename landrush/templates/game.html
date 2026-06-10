@@ -111,13 +111,18 @@
 
                 {% if auction or upcoming_auction %}
                 <div class="gp-legend">
-                    <span class="k">
-                        <span class="gp-key gp-key--edit"></span>
-                        <span class="gp-key gp-key--cur"></span>
-                        Bidding now
-                    </span>
+                    <span class="k"><span class="gp-key gp-key--cur"></span>Bidding now</span>
                     <span class="k"><span class="gp-key gp-key--next"></span>Up next</span>
-                    <span class="k"><span class="gp-key gp-key--own"></span>Owned</span>
+                    {% if player %}
+                    <span class="k"><span class="gp-key gp-key--land background-p{{ player.player_number }}"></span>Yours</span>
+                    <span class="k">
+                        {%- for p in players if p != player %}{% if loop.index <= 2 %}<span class="gp-key gp-key--land gp-key--faded background-p{{ p.player_number }}"></span>{% endif %}{% endfor %}
+                        Others</span>
+                    {% else %}
+                    <span class="k">
+                        {%- for p in players[:2] %}<span class="gp-key gp-key--land background-p{{ p.player_number }}"></span>{% endfor %}
+                        Owned</span>
+                    {% endif %}
                     <span class="k"><span class="gp-key gp-key--free"></span>Free</span>
                 </div>
                 {% endif %}

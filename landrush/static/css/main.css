@@ -174,11 +174,14 @@ body {
 .gp-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--ink-soft); align-items: center; margin-bottom: 14px; }
 .gp-legend .k { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .gp-key { width: 15px; height: 15px; border-radius: 3px; box-sizing: border-box; flex: none; }
-.gp-key + .gp-key { margin-left: -5px; }  /* overlap paired keys ("Bidding now") */
-.gp-key--edit { background: var(--brand); border: 2px solid var(--ink); }
-.gp-key--cur  { background: var(--brand-tint); border: 2px solid var(--brand); }
+.gp-key + .gp-key { margin-left: -5px; }  /* overlap paired keys */
+/* miniature of an auctioned land: tinted cell with the dark chip on it */
+.gp-key--cur { background: var(--brand-tint); border: 1px solid var(--line); position: relative; }
+.gp-key--cur::after { content: ''; position: absolute; inset: 3px; background: var(--brand); border-radius: 2px; }
 .gp-key--next { background: var(--paper); border: 2px dashed var(--ink); }
-.gp-key--own  { background: var(--player-4); border: 1px solid rgba(0,0,0,.2); }
+.gp-key--land { border: 1px solid rgba(0,0,0,.2); position: relative; }
+/* same veil as .gp-cell.gp-faded, so the key matches opponents' land */
+.gp-key--faded::after { content: ''; position: absolute; inset: 0; background: var(--paper); opacity: .5; border-radius: inherit; }
 .gp-key--free { background: var(--land-3); border: 1px solid var(--line); }
 
 /* ---- field tabs ---- */
