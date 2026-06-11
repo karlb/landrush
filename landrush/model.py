@@ -2,7 +2,7 @@ import math
 import os
 from random import shuffle, randint
 from itertools import chain
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from dataclasses import dataclass, asdict
 from typing import Optional
 import pickle
@@ -278,7 +278,8 @@ class Game:
         d["state"] = pickle.dumps(self.state)
         for key in ["created_at", "finished_at", "next_auction_time"]:
             if d[key] is not None:
-                d[key] = d[key].timestamp()
+                # naive datetimes are UTC; .timestamp() alone would assume local time
+                d[key] = d[key].replace(tzinfo=timezone.utc).timestamp()
         return d
 
 
