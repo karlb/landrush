@@ -46,6 +46,16 @@
                 document.addEventListener('visibilitychange', function () {
                     if (!document.hidden) check_turn();
                 });
+
+                // Instant refresh for push-subscribed players: the service
+                // worker messages open game tabs when the turn-finished push
+                // arrives (see service-worker.js); polling stays as fallback.
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.addEventListener('message', function (event) {
+                        if (event.data && event.data.type === 'turn-finished')
+                            location.reload();
+                    });
+                }
             {% endif %}
         });
     </script>

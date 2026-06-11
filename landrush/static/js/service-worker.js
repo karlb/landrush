@@ -12,7 +12,27 @@ self.addEventListener('push', function (event) {
         body: data.body || '',
         data: {url: data.url || '/'},
     };
-    event.waitUntil(self.registration.showNotification(title, options));
+    event.waitUntil(
+        clients.matchAll({type: 'window', includeUncontrolled: true}).then(function (tabs) {
+            // Tell open tabs of this game to reload (instant refresh, faster
+            // than their polling), and skip the OS notification when one of
+            // them is focused: the player is already looking at the game.
+            // data.url is the player link /game/<id>/<secret>; strip the
+            // secret so spectator tabs (/game/<id>/) match too.
+            var gamePath = data.url && new URL(data.url).pathname.replace(/[^/]*$/, '');
+            var focused = false;
+            tabs.forEach(function (tab) {
+                if (!gamePath || new URL(tab.url).pathname.indexOf(gamePath) !== 0) {
+                    return;
+                }
+                tab.postMessage({type: 'turn-finished'});
+                focused = focused || tab.focused;
+            });
+            if (!focused) {
+                return self.registration.showNotification(title, options);
+            }
+        })
+    );
 });
 
 self.addEventListener('notificationclick', function (event) {
