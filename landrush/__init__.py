@@ -271,6 +271,13 @@ def show_game(game_id, player_secret=None):
 def new_player(game_id):
     game, _ = get_game(game_id, None)
 
+    # The join form is only shown for new games, but guard the endpoint too:
+    # joining late would add a player beyond number_of_players, who would
+    # then be silently dropped from the payouts.
+    if game.status != "new" or len(game.players) >= game.number_of_players:
+        flash("The game has already started, so no new players can join.", "danger")
+        return redirect(url_for("show_game", game_id=game.game_id))
+
     player = Player(request.form["name"] or "Anonymous", game)
     notify_defaults = request.cookies.get("notify-defaults")
     if notify_defaults:
