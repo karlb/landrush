@@ -26,14 +26,12 @@ class Field:
     def classes(self):
         ret_vals = []
 
-        # borders; top/left come from the neighbor's bottom/right border or the
-        # board frame
+        # borders; top/left come from the neighbor's bottom/right border, and
+        # the board frame draws the outer edges
         for name in ("right", "bottom"):
             off = offsets[name]
             other_index = (self.index[0] + off[0], self.index[1] + off[1])
-            # border at edge of board
             if other_index not in self.board.all_indexes:
-                ret_vals.append(name + "_border")
                 continue
             # border between lands
             other_field = self.board.fields[other_index]
