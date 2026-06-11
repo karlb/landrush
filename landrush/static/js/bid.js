@@ -59,6 +59,7 @@
             chip.classList.toggle('is-active', i === editing);
             amts[i].textContent = bid > 0 ? bid : '';
             tabs[i].classList.toggle('on', i === editing);
+            tabs[i].setAttribute('aria-selected', i === editing ? 'true' : 'false');
             tabVals[i].textContent = bid > 0 ? bid : '—';
         });
 

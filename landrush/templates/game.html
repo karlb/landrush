@@ -140,16 +140,17 @@
                     {% endfor %}
                 </form>
 
-                <div class="gp-tabs">
+                <div class="gp-tabs" role="tablist" aria-label="Auction fields">
                     {% for land in auction %}
-                    <button type="button" class="gp-tab">
+                    <button type="button" class="gp-tab" role="tab" aria-controls="gp-editor"
+                            aria-label="Field {{ loop.index }}" aria-selected="{{ 'true' if loop.first else 'false' }}">
                         <span class="gp-chip gp-tab-chip">{{ loop.index }}</span>
                         <b class="gp-tab-val">&mdash;</b>
                     </button>
                     {% endfor %}
                 </div>
 
-                <div class="gp-editor">
+                <div class="gp-editor" id="gp-editor" role="tabpanel">
                     <div class="gp-ed-head">
                         {# one shape per lot; bid.js shows the one being edited #}
                         <span class="gp-shape" id="gp-shape">
