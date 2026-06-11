@@ -210,11 +210,14 @@ def show_game(game_id, player_secret=None):
             bids = request.form.getlist("bid")
 
             player.bids = [float(b) if b != "" else 0 for b in bids]
-            if game.ready_for_auction:
+            turn_resolved = game.ready_for_auction
+            if turn_resolved:
                 game.resolve_auction()
 
             queries.save_game(g.db, **game.as_db_dict())
             g.db.commit()
+            if turn_resolved:
+                game.notify_turn_finished()
         return redirect(
             url_for("show_game", game_id=game_id, player_secret=player_secret)
         )
@@ -237,7 +240,8 @@ def show_game(game_id, player_secret=None):
         game, player = get_game(game_id, player_secret)
 
     # Trigger auction if the time is up
-    if game.ready_for_auction:
+    turn_resolved = game.ready_for_auction
+    if turn_resolved:
         game.resolve_auction()
         game_changed = True
 
@@ -251,6 +255,8 @@ def show_game(game_id, player_secret=None):
     if game_changed:
         queries.save_game(g.db, **game.as_db_dict())
         g.db.commit()
+        if turn_resolved:
+            game.notify_turn_finished()
     else:
         # release the write lock if the re-read showed nothing left to do
         g.db.rollback()
@@ -492,6 +498,7 @@ def resolve_due_auctions():
                         game.resolve_auction()
                         queries.save_game(db, **game.as_db_dict())
                         db.commit()
+                        game.notify_turn_finished()
                     else:
                         db.rollback()
                 except Exception:

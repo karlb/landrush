@@ -39,7 +39,10 @@ def turn_finished(game):
         )
 
         # Keep only the subscriptions that are still valid; drop the ones the
-        # push service reports as gone (404/410).
+        # push service reports as gone (404/410). Callers notify after the
+        # game was saved, so the pruning is in-memory only: an expired
+        # subscription is retried (and dropped again) each turn, which is
+        # harmless.
         live = []
         for sub in subscriptions:
             try:

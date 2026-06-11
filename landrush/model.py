@@ -203,6 +203,14 @@ class Game:
 
         self.distribute_money()
         self.turn += 1
+
+    def notify_turn_finished(self):
+        """Send the turn e-mails and pushes.
+
+        Call this only after the resolved game has been committed: sending
+        earlier means a failed save notifies players about a turn that never
+        happened, and the background tick would re-send on every retry.
+        """
         mail.turn_finished(self)
         push.turn_finished(self)
 
