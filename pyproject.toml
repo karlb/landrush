@@ -17,3 +17,6 @@ dependencies = [
     "werkzeug>=3.1",
     "wtforms>=3.2",
 ]
+
+[dependency-groups]
+dev = ["mypy"]
