@@ -1,40 +1,49 @@
 # Overview
 
-Land Rush is a game where players take part in land auctions and gain money by building large connected regions.
+Land Rush is an auction game: players bid on fields, connect them into large regions, and earn money for them every turn.
 
-Each turn consists of the following steps
-* players submit bids for the field auctions
-* auctions are resolved
-* money is paid out to players, according to the number of connected fields
+Each turn consists of the following steps:
+* all players secretly bid on the fields up for auction
+* the auctions are resolved
+* money is paid out, based on the size of each player's largest connected region
 
-These steps are repeated until all fields are sold. The final payout is 5 times as large as a normal payout. Then the player with the highest amount of money wins.
+These steps repeat until all fields are sold. The last turn ends with a final payout that is 5 times as large as a normal one. The player with the most money wins.
+
+# The board
+
+The board is split into fields of different shapes and sizes. Two fields are connected when they share an edge — touching only at a corner doesn't count. The size of a field is irrelevant for payouts; only the number of connected fields matters. Large fields are still valuable, since they have more neighbors and therefore make it easier to grow and connect your regions.
 
 # Auctions
 
-## Who wins the auction?
-The player who submitted the highest bid will buy the field. If multiple players made the same bid, the winner is chosen randomly.
+## How do the auctions work?
+Several fields are auctioned at the same time each turn — the more players, the more fields. Bids are sealed: you can't see what the others bid until the auction is resolved. The fields that come up next turn are already marked on the board, so you can plan ahead.
 
-## How much does the winner pay?
-The winner pays exactly the amount he has bid, other players don't pay anything.
+## Who wins an auction?
+The player with the highest bid buys the field and pays exactly the amount they bid. The other players pay nothing. If several players are tied for the highest bid, the winner is chosen randomly.
 
-## What if I'm out of money?
-The auctions are resolved in the order of the field numbers. If you don't have enough money left for your other bids after buying a field, your bids are lowered to you current amount of money.
+## What if my bids add up to more than my money?
+That's allowed. The auctions are resolved in the order of the field numbers, and each bid is capped at the money you have left when its turn comes. So if buying one field leaves you short, your later bids are lowered automatically.
 
-## In which order are fields auctioned?
-This depends on the game settings. The auction order will be shown in the "Rules" box on the right side of the game screen.
+## In which order are the fields auctioned?
+That is a game setting — for example random, smallest fields first, or from the edge to the center. The "Rules" box on the game screen shows the order used in your game.
 
 # Payouts
+
 ## Who gets the most money?
+Players are ranked by the number of fields in their largest connected region. Since this often results in ties, especially during the first rounds, there are tie-breakers. The full list of criteria, in order of descending importance:
 
-The player who has highest number of contiguously connected fields gets the most money, followed by the player with the second highest number of contiguously connected fields, and so on. As this can easily result in ties, especially during the first rounds, there are rules to break the ties. Here's to total list of criteria to determine the leading players, in order of descending importance:
-1. number of contiguously connected fields (a second set of connected fields won't help)
-2. total number of fields
-3. sum of bids during the last auction
-4. money left after the last auction
-5. if there is still a tie, the winner is chosen randomly
+1. number of fields in the largest connected region (a second, separate region doesn't help)
+2. total number of fields owned
+3. sum of all bids in the last auction — higher is better
+4. money left after the last auction — less is better
+5. if there is still a tie, the order is chosen randomly
 
-The size of each field is irrelevant for the ordering of players. The only advantage of large fields is that they are usually adjacent to more other fields, which can help to keep different fields connected.
+## How much money is paid out?
+This depends on the game settings. The "Rules" box on the game screen shows the exact payouts for your game. First place receives the most, and last place usually loses money each turn.
 
-## How much money is payed out?
+## Can I go bankrupt?
+Yes. If your money drops to zero or below, you are out of the game and an AI takes over your fields.
 
-This depends on the game settings. Have a look at the "Rules" box at the right side of the game screen to see the exact values for your game. There can be negative payouts, which means that the player at that position will lose money each turn.
+# Deadlines
+
+Each turn has a time limit, chosen when the game was created. The next turn starts as soon as all players have placed their bids, or when the time runs out. If you miss the deadline, an AI places bids for you. If you miss it twice, the AI takes over your seat for the rest of the game.
