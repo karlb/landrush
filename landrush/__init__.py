@@ -4,6 +4,7 @@ from random import randint
 
 from flask import (
     Flask,
+    abort,
     render_template,
     g,
     request,
@@ -145,14 +146,18 @@ class NewGameForm(wtforms.Form):
 
 
 def get_game(game_id, player_secret):
+    """Load a game (404 if unknown) and recognize the player from the URL
+    secret. An unknown or malformed secret (e.g. a link truncated by an email
+    client) yields player=None instead of an error."""
     game = queries.get_game(g.db, game_id)
-    assert game
+    if game is None:
+        abort(404)
 
-    # Recognize player from URL secret
+    player = None
     if player_secret:
-        player = [p for p in game.players if p.secret == int(player_secret)][0]
-    else:
-        player = None
+        matches = [p for p in game.players if str(p.secret) == player_secret]
+        if matches:
+            player = matches[0]
 
     return game, player
 
@@ -184,6 +189,15 @@ def new_game():
 def show_game(game_id, player_secret=None):
     game, player = get_game(game_id, player_secret)
 
+    if player_secret and not player:
+        flash(
+            "This player link is not valid. It may have been cut off, "
+            "e.g. by an email program. You are viewing the game as a "
+            "spectator.",
+            "warning",
+        )
+        return redirect(url_for("show_game", game_id=game.game_id))
+
     if request.method == "POST":
         if int(request.form.get("turn")) != game.turn:
             flash("Too late! The turn has already passed.", "danger")
@@ -202,8 +216,8 @@ def show_game(game_id, player_secret=None):
 
     # Redirect to player page if cookie is present
     cookie_secret = request.cookies.get("game-%s" % game_id)
-    all_secrets = [p.secret for p in game.players]
-    if not player and cookie_secret and int(cookie_secret) in all_secrets:
+    all_secrets = [str(p.secret) for p in game.players]
+    if not player and cookie_secret in all_secrets:
         return redirect(
             url_for("show_game", game_id=game.game_id, player_secret=cookie_secret)
         )
@@ -255,8 +269,7 @@ def show_game(game_id, player_secret=None):
 
 @app.route("/game/<game_id>/new_player", methods=["POST"])
 def new_player(game_id):
-    game = queries.get_game(g.db, game_id)
-    assert game
+    game, _ = get_game(game_id, None)
 
     player = Player(request.form["name"] or "Anonymous", game)
     notify_defaults = request.cookies.get("notify-defaults")
@@ -283,6 +296,8 @@ def new_player(game_id):
 @app.route("/game/<game_id>/<player_secret>/notifications", methods=["POST"])
 def save_notification_settings(game_id, player_secret):
     game, player = get_game(game_id, player_secret)
+    if player is None:
+        abort(404)
 
     # change settings; notify is the email switch, driven by the checkbox
     player.email = request.form.get("email", "")
@@ -317,6 +332,8 @@ def service_worker():
 @app.route("/game/<game_id>/<player_secret>/push-subscribe", methods=["POST"])
 def push_subscribe(game_id, player_secret):
     game, player = get_game(game_id, player_secret)
+    if player is None:
+        abort(404)
     subscription = request.get_json()
 
     # Replace any existing subscription with the same endpoint (same browser).
@@ -336,6 +353,8 @@ def push_subscribe(game_id, player_secret):
 @app.route("/game/<game_id>/<player_secret>/push-unsubscribe", methods=["POST"])
 def push_unsubscribe(game_id, player_secret):
     game, player = get_game(game_id, player_secret)
+    if player is None:
+        abort(404)
     endpoint = (request.get_json() or {}).get("endpoint")
 
     player.push_subscriptions = [
@@ -351,8 +370,10 @@ def push_unsubscribe(game_id, player_secret):
 
 @app.route("/game/<game_id>/<player_secret>/start", methods=["POST"])
 def start_game(game_id, player_secret=None):
-    game = queries.get_game(g.db, game_id)
-    assert int(player_secret) == game.players[0].secret
+    game, player = get_game(game_id, player_secret)
+    # only the first player may force the game to start
+    if player is None or player is not game.players[0]:
+        abort(403)
 
     game.start()
     queries.save_game(g.db, **game.as_db_dict())
