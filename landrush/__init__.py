@@ -288,6 +288,18 @@ def show_game(game_id, player_secret=None):
     return resp
 
 
+@app.route("/game/<game_id>/turn-status")
+def turn_status(game_id):
+    """Poll target for the game page's auto-refresh. Reads only the
+    queryable columns, so it stays cheap (no unpickling of the game state)
+    and never resolves auctions itself; the page reload that follows a
+    detected change does that, as does the background tick."""
+    row = queries.get_turn_status(g.db, game_id=game_id)
+    if row is None:
+        abort(404)
+    return {"turn": row[0], "status": row[1]}
+
+
 @app.route("/game/<game_id>/new_player", methods=["POST"])
 def new_player(game_id):
     # Take the write lock before reading: two players joining at the same

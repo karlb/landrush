@@ -45,6 +45,12 @@ FROM game
 WHERE game_id = :game_id
 
 
+-- name: get_turn_status^
+SELECT turn, status
+FROM game
+WHERE game_id = :game_id
+
+
 -- name: get_open_games
 -- record_class: game
 SELECT *

@@ -12,12 +12,40 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             {% if game.next_auction_time and game.remaining_turns > 0 %}
+                var deadline = moment.utc('{{ game.next_auction_time.isoformat() }}');
+                var loaded_before_deadline = moment.utc().isBefore(deadline);
                 function update_auction_end() {
-                    document.getElementById('time').innerHTML =
-                        moment.utc('{{ game.next_auction_time.isoformat() }}').fromNow();
+                    document.getElementById('time').innerHTML = deadline.fromNow();
+                    // Reload when the deadline passes: the page request
+                    // resolves the auction server-side. Only pages loaded
+                    // before the deadline reload, so a game that fails to
+                    // resolve cannot cause a reload loop.
+                    if (loaded_before_deadline && moment.utc().isAfter(deadline))
+                        location.reload();
                 }
                 update_auction_end();
                 setInterval(update_auction_end, 5000);
+            {% endif %}
+
+            {% if game.status != 'finished' %}
+                // Auto-refresh when the turn advances (e.g. the last player
+                // has bid, or the background tick resolved the auction).
+                function check_turn() {
+                    // Hidden tabs don't poll; the visibilitychange handler
+                    // below catches them up as soon as they are shown again.
+                    if (document.hidden) return;
+                    fetch('{{ url_for("turn_status", game_id=game.game_id) }}')
+                        .then(function (r) { return r.json(); })
+                        .then(function (s) {
+                            if (s.turn !== {{ game.turn }} || s.status !== '{{ game.status }}')
+                                location.reload();
+                        })
+                        .catch(function () {});  // offline etc.: try again next time
+                }
+                setInterval(check_turn, 10000);
+                document.addEventListener('visibilitychange', function () {
+                    if (!document.hidden) check_turn();
+                });
             {% endif %}
         });
     </script>
