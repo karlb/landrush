@@ -269,6 +269,10 @@ def show_game(game_id, player_secret=None):
 
 @app.route("/game/<game_id>/new_player", methods=["POST"])
 def new_player(game_id):
+    # Take the write lock before reading: two players joining at the same
+    # time would otherwise both append to their own copy of the pickled
+    # state and the second save would silently drop the first join.
+    g.db.execute("BEGIN IMMEDIATE")
     game, _ = get_game(game_id, None)
 
     # The join form is only shown for new games, but guard the endpoint too:
