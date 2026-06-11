@@ -64,7 +64,9 @@
 
         fieldEl.textContent = 'Field ' + (editing + 1);
         shapes.forEach(function (s, i) { s.style.display = i === editing ? '' : 'none'; });
-        numEl.value = bids[editing];
+        // only rewrite the input when it disagrees (non-digits stripped, value
+        // clamped, field switched) so the cursor doesn't jump while typing
+        if (numEl.value !== String(bids[editing])) numEl.value = bids[editing];
         rangeEl.value = bids[editing];
 
         var t = total(), over = Math.max(0, t - money);
