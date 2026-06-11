@@ -38,10 +38,15 @@ def send_mails(mails):
             app.logger.debug("Mail would be:\n%s", msg)
         return
 
-    with smtplib.SMTP(server, port=os.environ.get("SMTP_PORT", 2525)) as smtp:
-        smtp.login(user, password)
-        for msg in messages:
-            smtp.send_message(msg)
+    # A mail outage must not abort the turn resolution, so log send failures
+    # instead of raising, like push.py does for failed pushes.
+    try:
+        with smtplib.SMTP(server, port=os.environ.get("SMTP_PORT", 2525)) as smtp:
+            smtp.login(user, password)
+            for msg in messages:
+                smtp.send_message(msg)
+    except OSError:  # smtplib.SMTPException is an OSError subclass
+        app.logger.exception("Sending turn mails failed")
 
 
 def turn_finished(game):
