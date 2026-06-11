@@ -126,6 +126,18 @@
     });
     rangeEl.addEventListener('input', function () { setBid(parseInt(rangeEl.value, 10)); });
 
+    // On touch, only allow dragging the thumb: a tap on the track would jump
+    // the bid there, which is too easy to trigger accidentally while
+    // scrolling. Canceling pointerdown blocks the jump but not page scroll.
+    var THUMB = 26; // ::-webkit-slider-thumb width in main.css
+    rangeEl.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'touch') return;
+        var rect = rangeEl.getBoundingClientRect();
+        var center = rect.left + THUMB / 2 +
+            (money ? bids[editing] / money : 0) * (rect.width - THUMB);
+        if (Math.abs(e.clientX - center) > THUMB) e.preventDefault();
+    });
+
     tabs.forEach(function (tb, i) { tb.addEventListener('click', function () { select(i); }); });
 
     lotCells.forEach(function (lc, idx) {
