@@ -191,7 +191,8 @@
 
 Land Rush is a simple auction based game. If you'd like to find out more about it, go to
 {{ url_for('index', _external=True) }}{% endset -%}
-                    <a href="mailto:?subject={{ 'Join my Land Rush game!' | urlencode }}&body={{ invite_body.replace('\n', '\r\n') | urlencode }}">Invite players</a>
+                    <a class="invite-link" data-share-url="{{ game.url() }}"
+                       href="mailto:?subject={{ 'Join my Land Rush game!' | urlencode }}&body={{ invite_body.replace('\n', '\r\n') | urlencode }}">Invite players</a>
                 {%- endmacro %}
 
                 {% if not player %}
@@ -343,4 +344,24 @@ Land Rush is a simple auction based game. If you'd like to find out more about i
     </div>
 
     <script src="{{ url_for('static', filename='js/bid.js') }}" defer></script>
+
+    {% if game.status == 'new' %}
+    <script>
+        // Where the Web Share API is available (Android, iOS, most desktops
+        // except Linux/Firefox), open the native share sheet instead of the
+        // mailto fallback. Email stays reachable as a share target there.
+        if (navigator.share) {
+            document.querySelectorAll('.invite-link').forEach(function (link) {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    navigator.share({
+                        title: 'Join my Land Rush game!',
+                        text: "I'm playing a game of Land Rush and you can join me at",
+                        url: link.dataset.shareUrl,
+                    }).catch(function () {});  // user closed the share sheet
+                });
+            });
+        }
+    </script>
+    {% endif %}
 {% endblock %}
