@@ -111,12 +111,14 @@ class Game:
     def ready_for_auction(self):
         if self.status != "in_progress":
             return False
-        assert self.next_auction_time
 
         if all(p.bids is not None or p.ai or p.quit for p in self.players):
             # all players have placed bids
             return True
 
+        if self.next_auction_time is None:
+            # broken/legacy game: never trigger by timer, only by bids
+            return False
         return datetime.utcnow() > self.next_auction_time
 
     @property
