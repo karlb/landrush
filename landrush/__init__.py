@@ -32,7 +32,7 @@ queries = aiosql.from_path(
     record_classes=dict(
         game=Game,
     ),
-    kwargs_only=False,
+    mandatory_parameters=False,
 )
 
 
@@ -149,7 +149,7 @@ def get_game(game_id, player_secret):
     """Load a game (404 if unknown) and recognize the player from the URL
     secret. An unknown or malformed secret (e.g. a link truncated by an email
     client) yields player=None instead of an error."""
-    game = queries.get_game(g.db, game_id)
+    game = queries.get_game(g.db, game_id=game_id)
     if game is None:
         abort(404)
 
