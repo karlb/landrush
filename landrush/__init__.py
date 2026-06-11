@@ -187,6 +187,11 @@ def new_game():
 @app.route("/game/<game_id>/")
 @app.route("/game/<game_id>/<player_secret>", methods=["POST", "GET"])
 def show_game(game_id, player_secret=None):
+    if request.method == "POST":
+        # Take the write lock before reading (as in new_player): otherwise
+        # our save could overwrite a turn that the background tick resolved
+        # after our read.
+        g.db.execute("BEGIN IMMEDIATE")
     game, player = get_game(game_id, player_secret)
 
     if player_secret and not player:
@@ -224,6 +229,13 @@ def show_game(game_id, player_secret=None):
 
     game_changed = False
 
+    # We are about to write: take the write lock and re-read, so that the
+    # background tick (or a concurrent request) cannot resolve the same
+    # auction twice or have its save overwritten by ours.
+    if game.ready_for_auction or (player and player.messages):
+        g.db.execute("BEGIN IMMEDIATE")
+        game, player = get_game(game_id, player_secret)
+
     # Trigger auction if the time is up
     if game.ready_for_auction:
         game.resolve_auction()
@@ -239,6 +251,9 @@ def show_game(game_id, player_secret=None):
     if game_changed:
         queries.save_game(g.db, **game.as_db_dict())
         g.db.commit()
+    else:
+        # release the write lock if the re-read showed nothing left to do
+        g.db.rollback()
 
     # Sort players by money if game has finished
     if game.status == "finished":
@@ -467,10 +482,18 @@ def resolve_due_auctions():
                 # One broken game (e.g. legacy data) must not stop the tick
                 # from advancing every other game.
                 try:
+                    if not game.ready_for_auction:
+                        continue
+                    # Re-read under the write lock: a request may have
+                    # resolved this auction since our unlocked read above.
+                    db.execute("BEGIN IMMEDIATE")
+                    game = queries.get_game(db, game_id=game.game_id)
                     if game.ready_for_auction:
                         game.resolve_auction()
                         queries.save_game(db, **game.as_db_dict())
                         db.commit()
+                    else:
+                        db.rollback()
                 except Exception:
                     db.rollback()
                     app.logger.exception(
