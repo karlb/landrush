@@ -283,9 +283,11 @@ def new_player(game_id):
         return redirect(url_for("show_game", game_id=game.game_id))
 
     player = Player(request.form["name"] or "Anonymous", game)
+    # "email|notify"; rsplit tolerates a "|" in the email, and a cookie
+    # without separator (malformed) is ignored rather than crashing the join
     notify_defaults = request.cookies.get("notify-defaults")
-    if notify_defaults:
-        player.email, player.notify = notify_defaults.split("|")
+    if notify_defaults and "|" in notify_defaults:
+        player.email, player.notify = notify_defaults.rsplit("|", 1)
     game.players.append(player)
     if len(game.players) == game.number_of_players:
         game.start()
