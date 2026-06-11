@@ -45,7 +45,7 @@ class Game:
         for key in ["created_at", "finished_at", "next_auction_time"]:
             value = getattr(self, key)
             if isinstance(value, float):
-                setattr(self, key, datetime.utcfromtimestamp(value))
+                setattr(self, key, datetime.fromtimestamp(value, tz=timezone.utc))
 
     @classmethod
     def new_game(
@@ -84,7 +84,7 @@ class Game:
             name=name,
             auction_order=auction_order,
             version=0,
-            created_at=datetime.utcnow(),
+            created_at=datetime.now(timezone.utc),
         )
         self.state["auction"] = self.make_auction()
         self.state["upcoming_auction"] = self.make_auction()
@@ -119,7 +119,7 @@ class Game:
         if self.next_auction_time is None:
             # broken/legacy game: never trigger by timer, only by bids
             return False
-        return datetime.utcnow() > self.next_auction_time
+        return datetime.now(timezone.utc) > self.next_auction_time
 
     @property
     def remaining_turns(self):
@@ -197,7 +197,9 @@ class Game:
         # prepare next auction
         self.state["auction"] = self.upcoming_auction
         self.state["upcoming_auction"] = self.make_auction()
-        self.next_auction_time = datetime.utcnow() + timedelta(hours=self.max_time)
+        self.next_auction_time = datetime.now(timezone.utc) + timedelta(
+            hours=self.max_time
+        )
 
         # update connected_lands
         for p in self.players:
@@ -255,7 +257,7 @@ class Game:
         if not self.auction:
             self.status = "finished"
             total_payout = self.final_payout
-            self.finished_at = datetime.utcnow()
+            self.finished_at = datetime.now(timezone.utc)
         scaling = total_payout / sum(payouts)  # type: ignore
         return [int(round(pay * scaling)) for pay in payouts]
 
@@ -277,7 +279,9 @@ class Game:
 
     def start(self):
         self.status = "in_progress"
-        self.next_auction_time = datetime.utcnow() + timedelta(hours=self.max_time)
+        self.next_auction_time = datetime.now(timezone.utc) + timedelta(
+            hours=self.max_time
+        )
         # add AI players
         for i in range(self.number_of_players - len(self.players)):
             player = Player(ai.player_name(), self, ai=True)
@@ -288,8 +292,7 @@ class Game:
         d["state"] = pickle.dumps(self.state)
         for key in ["created_at", "finished_at", "next_auction_time"]:
             if d[key] is not None:
-                # naive datetimes are UTC; .timestamp() alone would assume local time
-                d[key] = d[key].replace(tzinfo=timezone.utc).timestamp()
+                d[key] = d[key].timestamp()
         return d
 
 
