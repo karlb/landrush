@@ -259,9 +259,9 @@
                 </div>
                 {% endif %}
 
-                {% if game.turn == 0 %}
-                    <div class="gp-card">
-                        <div class="gp-card__head">Rules</div>
+                {% macro rules_card() %}
+                    <details class="gp-card"{{ ' open' if game.turn == 0 }}>
+                        <summary class="gp-card__head">Rules</summary>
                         <div class="gp-card__body">
                             <p>
                             Each turn, {{ game.new_money }} will be distributed among the players. The player with the highest number of connected fields gets {{ game.payouts[0] }}, the next players get {{ game.payouts[1:] | join(', ') }}. When all regions are sold, a final payout of {{ game.final_payout }} will be distributed. <a href="/rules">More&hellip;</a>
@@ -270,8 +270,9 @@
                             Auction order: {{ auction_order_labels[game.auction_order] }}
                             </p>
                         </div>
-                    </div>
-                {% endif %}
+                    </details>
+                {% endmacro %}
+                {% if game.turn == 0 %}{{ rules_card() }}{% endif %}
 
                 {% if game.status == 'new' and player.player_number == 1 %}
                 <div class="gp-card">
@@ -324,6 +325,8 @@
                 <script>window.VAPID_PUBLIC_KEY = "{{ vapid_public_key }}";</script>
                 <script src="{{ url_for('static', filename='js/push.js') }}"></script>
                 {% endif %}
+
+                {% if game.turn > 0 %}{{ rules_card() }}{% endif %}
             </div>
         </div>
     </div>

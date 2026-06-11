@@ -251,6 +251,8 @@ body {
     box-shadow: var(--shadow-card); margin-bottom: 14px; overflow: hidden;
 }
 .gp-card__head { padding: 12px 14px; font-weight: 700; color: var(--ink); border-bottom: 1px solid var(--line-soft); }
+summary.gp-card__head { cursor: pointer; }
+details:not([open]) > .gp-card__head { border-bottom: none; }
 .gp-card__body { padding: 6px 14px 12px; }
 .gp-card__body p { margin: 8px 0; font-size: 13.5px; }
 .gp-card__foot { padding: 10px 14px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line-soft); }
