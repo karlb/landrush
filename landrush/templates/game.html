@@ -249,7 +249,13 @@
                     {% elif game.status == 'new' %}
                     <div class="gp-card__foot">
                         Waiting for {{ game.number_of_players - (game.players | length) }} more players to join.
-                        <a href="mailto:?subject=Join my Land Rush game!&body=I'm playing a game of Land Rush and you can join me at%0D{{ game.url() }}%0D%0DLand Rush is a simple auction based game. If you'd like to find out more about it, go to%0D{{ url_for('index', _external=True) }}">Invite players</a>.
+                        {# flush left: the set block captures leading whitespace into the mail body #}
+{% set invite_body %}I'm playing a game of Land Rush and you can join me at
+{{ game.url() }}
+
+Land Rush is a simple auction based game. If you'd like to find out more about it, go to
+{{ url_for('index', _external=True) }}{% endset %}
+                        <a href="mailto:?subject={{ 'Join my Land Rush game!' | urlencode }}&body={{ invite_body.replace('\n', '\r\n') | urlencode }}">Invite players</a>.
                     </div>
                     {% else %}
                     <div class="gp-card__foot">
