@@ -184,6 +184,16 @@
                 </div>
                 {% endif %}
 
+                {% macro invite_link() %}
+{#- flush left: the set block captures leading whitespace into the mail body #}
+{% set invite_body %}I'm playing a game of Land Rush and you can join me at
+{{ game.url() }}
+
+Land Rush is a simple auction based game. If you'd like to find out more about it, go to
+{{ url_for('index', _external=True) }}{% endset -%}
+                    <a href="mailto:?subject={{ 'Join my Land Rush game!' | urlencode }}&body={{ invite_body.replace('\n', '\r\n') | urlencode }}">Invite players</a>
+                {%- endmacro %}
+
                 {% if not player %}
                     {% if game.status == 'new' %}
                         <div class="gp-card">
@@ -195,6 +205,7 @@
                                     <input class="form-control form-control-sm" id="join-name" name="name">
                                     <button class="btn btn-primary">Join</button>
                                 </form>
+                                <p class="mb-0 mt-2">{{ invite_link() }} to fill the other seats.</p>
                             </div>
                         </div>
                     {% else %}
@@ -249,13 +260,7 @@
                     {% elif game.status == 'new' %}
                     <div class="gp-card__foot">
                         Waiting for {{ game.number_of_players - (game.players | length) }} more players to join.
-                        {# flush left: the set block captures leading whitespace into the mail body #}
-{% set invite_body %}I'm playing a game of Land Rush and you can join me at
-{{ game.url() }}
-
-Land Rush is a simple auction based game. If you'd like to find out more about it, go to
-{{ url_for('index', _external=True) }}{% endset %}
-                        <a href="mailto:?subject={{ 'Join my Land Rush game!' | urlencode }}&body={{ invite_body.replace('\n', '\r\n') | urlencode }}">Invite players</a>.
+                        {{ invite_link() }}.
                     </div>
                     {% else %}
                     <div class="gp-card__foot">

@@ -175,8 +175,8 @@ def new_game():
         queries.save_game(g.db, **game.as_db_dict())
         g.db.commit()
         flash(
-            "Game created succesfully! Please send the current URL to other "
-            "people to allow them to join the game.",
+            "Game created successfully! Enter your name below to take a "
+            'seat, and use the "Invite players" link to invite others.',
             "success",
         )
         return redirect(url_for("show_game", game_id=game.game_id))
@@ -296,10 +296,10 @@ def new_player(game_id):
     g.db.commit()
 
     flash(
-        "Joined successfully! Please bookmark this URL "
-        "if you want to continue playing on a "
-        "different device. You can now place your bids "
-        "for the first round of auctions.",
+        "Joined successfully! Bookmark this URL to continue playing on a "
+        "different device, but don't share it: this personal link is what "
+        'identifies you. To invite others, use the "Invite players" link. '
+        "You can now place your bids for the first round of auctions.",
         "success",
     )
 
