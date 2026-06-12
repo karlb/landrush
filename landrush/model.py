@@ -199,6 +199,10 @@ class Game:
         # prepare next auction
         self.state["auction"] = self.upcoming_auction
         self.state["upcoming_auction"] = self.make_auction()
+        if not self.auction:
+            # all land sold: this turn's payout (below) is the final one
+            self.status = "finished"
+            self.finished_at = datetime.now(timezone.utc)
         self.next_auction_time = datetime.now(timezone.utc) + timedelta(
             hours=self.max_time
         )
@@ -269,11 +273,8 @@ class Game:
         ]
         # penalize last player (especially when playing with many players)
         payouts[-1] -= max((self.number_of_players - 2) / 2, 0)
-        total_payout = self.new_money
-        if not self.auction:
-            self.status = "finished"
-            total_payout = self.final_payout
-            self.finished_at = datetime.now(timezone.utc)
+        # the turn that sells the last land distributes the final payout
+        total_payout = self.new_money if self.auction else self.final_payout
         scaling = total_payout / sum(payouts)  # type: ignore
         return [int(round(pay * scaling)) for pay in payouts]
 
