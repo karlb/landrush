@@ -74,13 +74,14 @@ def get_db():
                 queries.create_schema(db)
 
 
-@app.after_request
-def close_connection(response):
-    db = getattr(g, "db", None)
+# teardown (not after_request, which Flask skips on unhandled exceptions):
+# a leaked connection would also keep holding any BEGIN IMMEDIATE write
+# lock until garbage collection. Closing rolls back uncommitted work.
+@app.teardown_request
+def close_connection(exc):
+    db = g.pop("db", None)
     if db is not None:
         db.close()
-
-    return response
 
 
 auction_order_labels = dict(
