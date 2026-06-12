@@ -23,7 +23,16 @@ from apscheduler.schedulers.background import BackgroundScheduler  # type: ignor
 from landrush.model import Game, Player
 
 app = Flask(__name__)
-app.config.from_mapping(SECRET_KEY="dev")
+# SECRET_KEY signs the session cookie, so a real one is mandatory in
+# production. Fall back to "dev" only under FLASK_DEBUG (the dev server, see
+# `make run-dev`); otherwise refuse to boot rather than silently run with a
+# publicly-known key.
+secret_key = os.environ.get("SECRET_KEY")
+if not secret_key:
+    if not os.environ.get("FLASK_DEBUG"):
+        raise RuntimeError("SECRET_KEY must be set (it signs the session cookie)")
+    secret_key = "dev"
+app.config.from_mapping(SECRET_KEY=secret_key)
 DB_PATH = os.path.join(app.instance_path, "main.sqlite3")
 APP_ROOT = os.path.dirname(os.path.abspath(__file__))
 queries = aiosql.from_path(
@@ -297,6 +306,7 @@ def show_game(game_id, player_secret=None):
             str(player.secret),
             max_age=60 * 60 * 24 * 100,
             samesite="Lax",
+            httponly=True,
         )
 
     return resp
@@ -371,7 +381,11 @@ def save_notification_settings(game_id, player_secret):
     # change defaults in cookie
     defaults = "%s|%s" % (player.email, player.notify)
     resp.set_cookie(
-        "notify-defaults", defaults, max_age=60 * 60 * 24 * 365 * 10, samesite="Lax"
+        "notify-defaults",
+        defaults,
+        max_age=60 * 60 * 24 * 365 * 10,
+        samesite="Lax",
+        httponly=True,
     )
 
     return resp

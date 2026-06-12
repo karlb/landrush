@@ -1,5 +1,6 @@
 import math
 import os
+import secrets
 from random import shuffle, randint
 from itertools import chain
 from datetime import datetime, timedelta, timezone
@@ -306,8 +307,11 @@ class Player(object):
         self.name = name
         self.money = game.start_money
         self.bids = None
-        self.id = randint(1, 10000000)
-        self.secret = randint(1, 1000000000)
+        # The secret in the player's URL is the whole auth mechanism, so it
+        # must come from a CSPRNG. Old games have int secrets/ids; both are
+        # only ever compared as-is, so the type change does not affect them.
+        self.id = secrets.token_hex(8)
+        self.secret = secrets.token_urlsafe(16)
         self.player_number = len(game.players) + 1
         self.connected_lands = 0
         self.game_id = game.game_id

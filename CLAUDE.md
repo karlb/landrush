@@ -42,7 +42,7 @@ Runs under uWSGI behind nginx (`uwsgi/`, `Procfile`: `wsgi: landrush:app`). Depl
 - `SMTP_SERVER` (required for mail), `SMTP_PORT` (default 2525), `SMTP_USER`, `SMTP_PASSWORD` — if credentials are missing, mail is logged instead of sent.
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_CONTACT` — for web push. If `VAPID_PRIVATE_KEY` is unset, push is skipped (logged), exactly like missing SMTP creds. `VAPID_CONTACT` defaults to `mailto:karl@karl.berlin`.
 - `BASE_URL` — absolute site URL (e.g. `https://landrush.karl.berlin`) used by the background scheduler to build notification links. Defaults to `http://localhost:5001` (the dev server).
-- `SECRET_KEY` defaults to `"dev"`; set a real one in production.
+- `SECRET_KEY` signs the session cookie. Required in production: the app refuses to boot without it unless `FLASK_DEBUG` is set (the dev server, which falls back to `"dev"`).
 
 #### Generating VAPID keys
 
