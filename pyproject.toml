@@ -19,4 +19,10 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["mypy"]
+dev = [
+    "mypy",
+    "pytest>=9.0.3",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

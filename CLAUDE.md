@@ -8,9 +8,10 @@ Land Rush is an auction-based multiplayer web game played in the browser. It is 
 
 - Run dev server: `make run-dev` (Flask on port 5001, auto-reloads on `schema.sql` changes too)
 - Type check: `uv run mypy landrush`
+- Run tests: `uv run pytest` (game-rules tests in `tests/`; no Flask/DB needed)
 - Install/sync deps: `uv sync`
 
-There is no test suite, no linter config, and no build step.
+There is no linter config and no build step.
 
 ## Architecture
 
