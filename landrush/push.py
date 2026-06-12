@@ -51,6 +51,7 @@ def turn_finished(game):
                     data=payload,
                     vapid_private_key=private_key,
                     vapid_claims={"sub": contact},
+                    timeout=10,
                 )
                 live.append(sub)
             except WebPushException as e:

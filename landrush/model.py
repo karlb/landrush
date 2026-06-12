@@ -1,6 +1,7 @@
 import math
 import os
 import secrets
+import threading
 from random import shuffle, randint
 from itertools import chain
 from datetime import datetime, timedelta, timezone
@@ -8,7 +9,7 @@ from dataclasses import dataclass, asdict
 from typing import Optional
 import pickle
 
-from flask import url_for
+from flask import current_app, request, url_for
 
 import landrush.ai as ai
 import landrush.mail as mail
@@ -215,9 +216,23 @@ class Game:
         Call this only after the resolved game has been committed: sending
         earlier means a failed save notifies players about a turn that never
         happened, and the background tick would re-send on every retry.
+
+        Sends from a daemon thread: an SMTP session plus one webpush
+        round-trip per subscription is too slow to keep the bidder's
+        request (or the scheduler tick) waiting on. Nothing here touches
+        the DB; this game object is this request's own unpickled copy.
         """
-        mail.turn_finished(self)
-        push.turn_finished(self)
+        app = current_app._get_current_object()  # type: ignore[attr-defined]
+        base_url = request.url_root
+
+        def send():
+            # mail/push need the app context for logging, and game.url()
+            # needs a request context to build the external links
+            with app.test_request_context(base_url=base_url):
+                mail.turn_finished(self)
+                push.turn_finished(self)
+
+        threading.Thread(target=send, daemon=True).start()
 
     def make_auction(self):
         free_lands = list(

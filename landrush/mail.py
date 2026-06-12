@@ -41,7 +41,10 @@ def send_mails(mails):
     # A mail outage must not abort the turn resolution, so log send failures
     # instead of raising, like push.py does for failed pushes.
     try:
-        with smtplib.SMTP(server, port=os.environ.get("SMTP_PORT", 2525)) as smtp:
+        # smtplib's default timeout is unbounded; a hanging SMTP server
+        # would block the notification thread forever
+        port = int(os.environ.get("SMTP_PORT", 2525))
+        with smtplib.SMTP(server, port=port, timeout=10) as smtp:
             smtp.login(user, password)
             for msg in messages:
                 smtp.send_message(msg)
