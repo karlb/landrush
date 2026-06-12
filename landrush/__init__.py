@@ -169,8 +169,8 @@ def index():
 
 @app.route("/new_game", methods=["POST", "GET"])
 def new_game():
-    if request.method == "POST":
-        form = NewGameForm(request.form)
+    form = NewGameForm(request.form)
+    if request.method == "POST" and form.validate():
         game = Game.new_game(**form.data)
         queries.save_game(g.db, **game.as_db_dict())
         g.db.commit()
@@ -181,7 +181,7 @@ def new_game():
         )
         return redirect(url_for("show_game", game_id=game.game_id))
 
-    return render_template("new_game.html", form=NewGameForm())
+    return render_template("new_game.html", form=form)
 
 
 @app.route("/game/<game_id>/")
@@ -204,12 +204,21 @@ def show_game(game_id, player_secret=None):
         return redirect(url_for("show_game", game_id=game.game_id))
 
     if request.method == "POST":
-        if int(request.form.get("turn")) != game.turn:
+        if request.form.get("turn") != str(game.turn):
             flash("Too late! The turn has already passed.", "danger")
         else:
-            bids = request.form.getlist("bid")
-
-            player.bids = [float(b) if b != "" else 0 for b in bids]
+            try:
+                bids = [int(b) if b else 0 for b in request.form.getlist("bid")]
+            except ValueError:
+                abort(400)
+            # Reject anything that doesn't match the auction's shape rather
+            # than fixing it up: a wrong count or a negative bid is a broken
+            # client or a hand-crafted POST, and silently clamping would mask
+            # the bug (a short list crashes the resolve, extra bids inflate the
+            # last_bid_sum tiebreaker, a negative bid pays the winner).
+            if len(bids) != len(game.auction) or any(b < 0 for b in bids):
+                abort(400)
+            player.bids = bids
             turn_resolved = game.ready_for_auction
             if turn_resolved:
                 game.resolve_auction()
@@ -420,6 +429,11 @@ def start_game(game_id, player_secret=None):
     # only the first player may force the game to start
     if player is None or player is not game.players[0]:
         abort(403)
+    # guard against a re-POST: start() on a running game would reset the
+    # auction deadline
+    if game.status != "new":
+        flash("The game has already started.", "danger")
+        return redirect("/game/%d/%s" % (game.game_id, player_secret))
 
     game.start()
     queries.save_game(g.db, **game.as_db_dict())
