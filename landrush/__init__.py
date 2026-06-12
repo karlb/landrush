@@ -63,10 +63,6 @@ def get_db():
         ).fetchone():
             with db:
                 queries.create_schema(db)
-        g.next_game_id = (
-            db.execute("SELECT coalesce(max(game_id), 0) FROM game").fetchall()[0][0]
-            + 1
-        )
 
 
 @app.after_request
@@ -145,6 +141,15 @@ class NewGameForm(wtforms.Form):
     )
 
 
+def next_game_id(db):
+    """The id for a game about to be created. save_game is INSERT OR
+    REPLACE, so two creators must not get the same id (the second would
+    silently overwrite the first game): call this only after BEGIN
+    IMMEDIATE, which holds the write lock until the creating commit."""
+    db.execute("BEGIN IMMEDIATE")
+    return db.execute("SELECT coalesce(max(game_id), 0) + 1 FROM game").fetchone()[0]
+
+
 def get_game(game_id, player_secret):
     """Load a game (404 if unknown) and recognize the player from the URL
     secret. An unknown or malformed secret (e.g. a link truncated by an email
@@ -171,7 +176,7 @@ def index():
 def new_game():
     form = NewGameForm(request.form)
     if request.method == "POST" and form.validate():
-        game = Game.new_game(**form.data)
+        game = Game.new_game(next_game_id(g.db), **form.data)
         queries.save_game(g.db, **game.as_db_dict())
         g.db.commit()
         flash(
@@ -444,7 +449,7 @@ def start_game(game_id, player_secret=None):
 
 @app.route("/quick_ai_game")
 def quick_ai_game():
-    game = Game.new_game("Test Game")
+    game = Game.new_game(next_game_id(g.db), "Test Game")
     player = Player("Human", game)
     player.email, player.notify = "", "turn"
     game.players.append(player)
@@ -476,7 +481,7 @@ def list_games():
     open_games = queries.get_open_games(g.db)
     if not open_games:
         name = "Newbies %d" % randint(1000, 9999)
-        game = Game.new_game(name, public=True)
+        game = Game.new_game(next_game_id(g.db), name, public=True)
         queries.save_game(g.db, **game.as_db_dict())
         g.db.commit()
         open_games = [game]

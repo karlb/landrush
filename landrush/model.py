@@ -7,7 +7,7 @@ from dataclasses import dataclass, asdict
 from typing import Optional
 import pickle
 
-from flask import g, url_for
+from flask import url_for
 
 import landrush.ai as ai
 import landrush.mail as mail
@@ -50,6 +50,7 @@ class Game:
     @classmethod
     def new_game(
         cls,
+        game_id,
         name,
         start_money=500,
         auction_type="1st_price",
@@ -65,7 +66,7 @@ class Game:
         new_money = 25 * players
         final_payout = new_money * 5
         self = cls(
-            game_id=g.next_game_id,
+            game_id=game_id,
             state=dict(
                 board=board,
                 auction=[],
@@ -88,7 +89,6 @@ class Game:
         )
         self.state["auction"] = self.make_auction()
         self.state["upcoming_auction"] = self.make_auction()
-        g.next_game_id += 1
         return self
 
     @property
