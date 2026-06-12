@@ -29,7 +29,7 @@ class Game:
     final_payout: int
     auction_type: str
     name: str
-    version: str
+    version: int
     created_at: datetime
     finished_at: Optional[datetime] = None
     status: str = "new"
@@ -339,19 +339,6 @@ class Player(object):
         self.notify = "turn"
         self.push_subscriptions = []
         self.game = game
-
-    def to_json(self):
-        data = dict(
-            (key, getattr(self, key))
-            for key in "name money bids connected_lands ai missed_deadlines "
-            "messages email notify id player_number me secret".split(" ")
-        )
-        data["bids_placed"] = bool(data["bids"])
-        if not data["me"]:
-            # make bids secret
-            del data["bids"]
-            del data["secret"]
-        return data
 
     def islands(self):
         """Islands are a set of connected lands"""

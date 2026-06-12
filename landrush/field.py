@@ -20,9 +20,6 @@ class Field:
     def __repr__(self):
         return "%d/%d" % self.index
 
-    def to_json(self):
-        return dict(land=self.land.id)
-
     def classes(self):
         ret_vals = []
 
@@ -61,17 +58,6 @@ class Land:
 
     def __repr__(self):
         return repr(self.fields)
-
-    def to_json(self):
-        d = dict(
-            id=self.id,
-            color=self.color,
-        )
-        if self.owner:
-            d["owner"] = self.owner.id
-        if hasattr(self, "price"):
-            d["price"] = self.price
-        return d
 
     def add_field(self, field):
         self.fields.append(field)
@@ -157,12 +143,6 @@ class Board:
     def __iter__(self):
         return chain(*self.fields)
 
-    def to_json(self):
-        return dict(
-            fields=self.fields,
-            lands=self.lands,
-        )
-
     def calc_neighbors(self):
         # fields
         for index in self.all_indexes:
@@ -188,7 +168,3 @@ class Board:
     @property
     def rows(self):
         return self.fields.transpose()
-
-
-# b = Board((3,2))
-# b.show()
