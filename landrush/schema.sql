@@ -57,7 +57,7 @@ SELECT *
 FROM game
 WHERE public
   AND status = 'new'
-  AND created_at BETWEEN strftime('%s', 'now') - 30 * 24 * 60 * 60 AND strftime('%s', 'now')  -- last 30 days
+  AND created_at > strftime('%s', 'now') - 30 * 24 * 60 * 60  -- last 30 days
 
 
 -- name: get_games_by_status
@@ -75,3 +75,9 @@ LIMIT :limit
 SELECT *
 FROM game
 WHERE status = 'in_progress'
+
+
+-- name: delete_stale_new_games!
+DELETE FROM game
+WHERE status = 'new'
+  AND created_at < strftime('%s', 'now') - 30 * 24 * 60 * 60

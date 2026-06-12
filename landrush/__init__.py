@@ -462,7 +462,9 @@ def start_game(game_id, player_secret=None):
     return redirect("/game/%d/%s" % (game.game_id, player_secret))
 
 
-@app.route("/quick_ai_game")
+# POST: a GET that creates DB rows gets triggered by every crawler and
+# link previewer that follows the index page button
+@app.route("/quick_ai_game", methods=["POST"])
 def quick_ai_game():
     game = Game.new_game(next_game_id(g.db), "Test Game")
     player = Player("Human", game)
@@ -491,18 +493,22 @@ def rules():
     )
 
 
+@app.route("/new_public_game", methods=["POST"])
+def new_public_game():
+    game = Game.new_game(
+        next_game_id(g.db), "Newbies %d" % randint(1000, 9999), public=True
+    )
+    queries.save_game(g.db, **game.as_db_dict())
+    g.db.commit()
+    return redirect(url_for("show_game", game_id=game.game_id))
+
+
 @app.route("/list_games")
 def list_games():
-    open_games = queries.get_open_games(g.db)
-    if not open_games:
-        name = "Newbies %d" % randint(1000, 9999)
-        game = Game.new_game(next_game_id(g.db), name, public=True)
-        queries.save_game(g.db, **game.as_db_dict())
-        g.db.commit()
-        open_games = [game]
-
     ctx = {
-        "open_games": open_games,
+        # materialized: the template's "create one" button needs the
+        # emptiness check, and aiosql select results are lazy generators
+        "open_games": list(queries.get_open_games(g.db)),
         "games_in_progress": queries.get_games_by_status(
             g.db, status="in_progress", limit=100
         ),
@@ -552,6 +558,10 @@ def resolve_due_auctions():
                     app.logger.exception(
                         "Failed to resolve auction for game %s", game.game_id
                     )
+            # Nothing else ever deletes rows: drop games that were never
+            # started after 30 days (they hold no history worth keeping).
+            queries.delete_stale_new_games(db)
+            db.commit()
         finally:
             db.close()
 

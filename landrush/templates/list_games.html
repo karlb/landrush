@@ -35,6 +35,12 @@
 
 	{{ list_games(open_games)}}
 
+	{% if not open_games %}
+	<form action="/new_public_game" method="POST" class="mb-3">
+		<button type="submit" class="btn btn-primary">Create a public game</button>
+	</form>
+	{% endif %}
+
 	<h2>In Progress</h2>
 
 	{{ list_games(games_in_progress)}}
