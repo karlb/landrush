@@ -14,13 +14,16 @@ class Field:
     def __init__(self, board, index):
         self.board = board
         self.index = index
-        self.land = None
+        # None only during board construction; every field gets a Land
+        # before the Board constructor returns
+        self.land: "Land | None" = None
         self.neighbors = []
 
     def __repr__(self):
         return "%d/%d" % self.index
 
     def classes(self):
+        assert self.land
         ret_vals = []
 
         # borders; top/left come from the neighbor's bottom/right border, and
@@ -47,13 +50,13 @@ class Field:
 class Land:
     def __init__(self, board, fields):
         self.color = randint(1, 5)
-        self.fields = []
+        self.fields: list[Field] = []
         self.board = board
         self.neighbors = []
         self.neighbor_fields = []
         for f in fields:
             self.add_field(f)
-        self.id = "land-%d-%d" % sorted(self.fields)[0].index
+        self.id = "land-%d-%d" % min(f.index for f in self.fields)
         self.owner = None
 
     def __repr__(self):

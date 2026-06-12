@@ -48,7 +48,7 @@ queries = aiosql.from_path(
 @app.url_defaults
 def static_cache_buster(endpoint, values):
     """Append the file's mtime as ?q= so a changed asset gets a fresh URL."""
-    if endpoint == "static" and "filename" in values:
+    if endpoint == "static" and "filename" in values and app.static_folder:
         path = os.path.join(app.static_folder, values["filename"])
         try:
             values["q"] = int(os.stat(path).st_mtime)
