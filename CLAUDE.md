@@ -36,7 +36,7 @@ Jinja template filters are registered in `__init__.py` (only `money` is used by 
 
 ## Deployment
 
-Runs under uWSGI behind nginx (`uwsgi/`, `Procfile`: `wsgi: landrush:app`). Deployed via piku. The SQLite DB lives at `instance/main.sqlite3` (gitignored). The README still mentions Google App Engine, but the live deployment is the uWSGI/nginx setup.
+Runs under uWSGI behind nginx (`uwsgi/`, `Procfile`: `wsgi: landrush:app`). Deployed via piku. The SQLite DB lives at `instance/main.sqlite3` (gitignored).
 
 ### Environment variables
 
